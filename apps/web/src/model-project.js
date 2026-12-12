@@ -94,7 +94,12 @@ export async function showModel({ parts, modelUrl, stats = new Map(), attributio
   detail.replaceChildren();
   for (const part of parts) picker.add(new Option(part.label, part.id));
   const byId = new Map(parts.map(part => [part.id, part]));
-  const renderer = await mountModel({ container, modelUrl, parts, onSelect: id => select(id, true) });
+  const toolbar = document.createElement('div');
+  toolbar.className = 'model-tools';
+  toolbar.setAttribute('role', 'group');
+  toolbar.setAttribute('aria-label', 'Model controls');
+  stage.after(toolbar);
+  const renderer = await mountModel({ container, modelUrl, parts, toolbar, onSelect: id => select(id, true) });
   picker.addEventListener('change', () => select(picker.value, true));
   select(parts[0].id, false);
   stage.dataset.ready = '';

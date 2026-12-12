@@ -430,3 +430,24 @@ body > #open-repo { position: fixed; }
 
 .map-stage[data-model]::before { display: none; }
 .map-stage[data-model] canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+.model-tools {
+  position: absolute;
+  z-index: 2;
+  inset: var(--space-2) 3.5rem auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .25rem;
+  pointer-events: none;
+}
+.model-tools button {
+  background: var(--paper);
+  color: #3D523D;
+  border: 1px solid currentColor;
+  padding: .25rem .45rem;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.model-tools button[aria-pressed="true"] { background: #3D523D; color: #FFF; }
+.model-tools button:disabled { opacity: .6; cursor: default; }

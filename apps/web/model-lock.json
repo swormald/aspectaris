@@ -12,5 +12,6 @@
     "aspectaris-viewer-3d-model": "447f4e488dba6d1d91c539eb38fbcf13eb2f616b",
     "aspectaris-project-body-demo": "fc43b339c790bc59384736be363d0b9a73fb62ed"
   },
-  "liveProject": "https://raw.githubusercontent.com/swormald/aspectaris-project-body-demo/775b7d3cd8b9a285dc7a046b58c4480536c47631/docs/manifest.json"
+  "liveProject": "https://raw.githubusercontent.com/swormald/aspectaris-project-body-demo/775b7d3cd8b9a285dc7a046b58c4480536c47631/docs/manifest.json",
+  "rendererRevision": "599305864bb3f05f7a2464ee0186a611c477a54d"
 }
