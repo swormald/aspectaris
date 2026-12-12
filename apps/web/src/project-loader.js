@@ -5,7 +5,7 @@ function requireValid(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-function webUrl(path, base) {
+export function webUrl(path, base) {
   requireValid(typeof path === 'string' && path.length, 'Missing URL');
   const url = new URL(path, base);
   requireValid(['http:', 'https:'].includes(url.protocol), 'Expected HTTP or HTTPS URL');
@@ -18,9 +18,9 @@ async function readJson(url) {
   return response.json();
 }
 
-async function manifest(url, type) {
+export async function manifest(url, type) {
   const entry = await readJson(url);
-  requireValid(entry?.schemaVersion === 1 && entry.repoType === type && uuid.test(entry.id) && entry.entrypoints,
+  requireValid(entry?.schemaVersion === 1 && (!type || entry.repoType === type) && uuid.test(entry.id) && entry.entrypoints,
     `Invalid ${type} manifest at ${url.pathname}`);
   return entry;
 }
@@ -39,7 +39,7 @@ export async function loadProject(url, supportedViewer) {
   const configUrl = webUrl(root.entrypoints.project, url);
   const config = await readJson(configUrl);
   requireValid(Array.isArray(config?.shards) && config.shards.length, 'Project has no data shards');
-  requireValid(config.viewer?.id === supportedViewer.id && config.viewer.revision === supportedViewer.revision,
+  requireValid(config.viewer?.id === supportedViewer.id && supportedViewer.revisions.includes(config.viewer.revision),
     'This app does not support the project’s viewer revision');
   const { initialCamera } = config;
   requireValid(initialCamera && [initialCamera.lat, initialCamera.lng, initialCamera.altitude].every(Number.isFinite),
@@ -50,12 +50,17 @@ export async function loadProject(url, supportedViewer) {
     dependency(config.viewer, configUrl, 'viewer-3d'),
     ...config.shards.map(ref => dependency(ref, configUrl, 'db-shard')),
   ]);
-  const [world, ...snapshots] = await Promise.all([
-    readJson(webUrl(earth.entry.entrypoints.countries, earth.url)),
-    ...shards.map(({ entry, url }) => readJson(webUrl(entry.entrypoints.snapshot, url))),
-  ]);
-  requireValid(world?.objects?.countries && world.objects.land, 'Invalid Earth geometry');
+  return { ...await loadSites(shards), ...await loadEarth(earth), initialCamera };
+}
 
+export async function loadEarth({ entry, url }) {
+  const world = await readJson(webUrl(entry.entrypoints.countries, url));
+  requireValid(world?.type === 'Topology' && world.objects?.countries && world.objects.land, 'Invalid Earth geometry');
+  return { world, regionsUrl: webUrl(entry.entrypoints.regions, url).href };
+}
+
+export async function loadSites(shards) {
+  const snapshots = await Promise.all(shards.map(({ entry, url }) => readJson(webUrl(entry.entrypoints.snapshot, url))));
   const sitesById = new Map();
   const shardsBySite = new Map();
   for (const [index, snapshot] of snapshots.entries()) {
@@ -97,8 +102,5 @@ export async function loadProject(url, supportedViewer) {
     lookupInstitution,
     sites: [...sitesById.values()],
     sitesById,
-    world,
-    regionsUrl: webUrl(earth.entry.entrypoints.regions, earth.url).href,
-    initialCamera,
   };
 }

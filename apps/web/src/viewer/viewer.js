@@ -111,7 +111,7 @@ export function mountGlobe({ container, sites, world, regionsUrl, initialCamera,
   reducedMotion.addEventListener('change', event => {
     if (event.matches && globe) pauseRotation();
   });
-  selectSite(sites[0]);
+  if (sites.length) selectSite(sites[0]);
 
   async function initializeGlobe() {
     const land = feature(world, world.objects.land).features;

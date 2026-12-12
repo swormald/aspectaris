@@ -8,6 +8,18 @@
   <title>Longevity Map</title>
 </head>
 <body>
+  <button type="button" id="open-repo">Open repo</button>
+  <dialog id="repo-dialog">
+    <form id="repo-form">
+      <label for="repo-url">GitHub repo, Pages, or manifest URL</label>
+      <input id="repo-url" name="repo" type="url" required>
+      <div class="repo-actions"><button type="submit">Open</button><button id="close-repo" type="button">Cancel</button></div>
+    </form>
+  </dialog>
+  <section id="repo-view" hidden aria-labelledby="repo-title">
+    <h1 id="repo-title"></h1>
+    <div id="repo-content"></div>
+  </section>
   <main class="layout">
     <section class="map" aria-label="Interactive world globe">
       <div class="map-stage">

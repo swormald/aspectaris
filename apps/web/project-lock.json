@@ -9,5 +9,11 @@
     "aspectaris-3d-earth": "eecc61df82c0dc494778f54795c25b8a059d69ca",
     "aspectaris-viewer-3d-globe": "1ecc5851e50fda7b79004b61e57dc6e336acc7bf",
     "aspectaris-project-longevity-map": "d4b2ce84d8c380d60b66845f8c5f96eb9bbfec78"
+  },
+  "live": {
+    "project": "https://raw.githubusercontent.com/swormald/aspectaris-project-longevity-map/a96d3ecc444f87ef7c583013b03f7579a3bd61eb/docs/manifest.json",
+    "viewerRevision": "abfe0aac9121b6f13979ac9c915c9f65ec4c5ccb",
+    "earth": "https://raw.githubusercontent.com/swormald/aspectaris-3d-earth/3939befef01a9b4f21d196e6bc9374d15e0b1a72/docs/manifest.json",
+    "demoShard": "https://raw.githubusercontent.com/swormald/aspectaris-db-longevity-research-sites/fc736fe54f54ec0d31514667b0220626d1b566d6/docs/manifest.json"
   }
 }
