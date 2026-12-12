@@ -90,9 +90,9 @@ async function start() {
       break;
     case 'viewer-3d': {
       if (entry.id !== viewer.id) throw new Error('This viewer is not registered in Aspectaris.');
-      const url = new URL(lock.live.demoShard);
-      const entry = await manifest(url, 'db-shard');
-      const data = await loadSites([{ entry, url }]);
+      const demoUrl = new URL(lock.live.demoShard);
+      const demoShard = await manifest(demoUrl, 'db-shard');
+      const data = await loadSites([{ entry: demoShard, url: demoUrl }]);
       showGlobe({ ...data, sites: data.sites.slice(0, 5), ...await earthScene(new URL(lock.live.earth)) });
       break;
     }
