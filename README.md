@@ -1,4 +1,4 @@
-# AevOmics Map
+# Aspectaris
 
 An interactive globe of longevity clinics, companies, and research centers.
 
@@ -14,10 +14,10 @@ institution shard, the Earth geometry, and the viewer by UUID and commit.
 | Repo | Owns | Minimal site |
 |---|---|---|
 | This repo | App shell, project loader, sidebar | Vite build in `apps/web/dist` |
-| `../longevity-world-project` | Project and dependency pins | `docs/index.html` |
-| `../longevity-institutions` | Institution and site records | `docs/index.html` |
-| `../earth-globe` | Earth geometry and attribution | `docs/index.html` |
-| `../globe-viewer` | Renderer and standalone demo | Vite build in `dist` |
+| `../aspectaris-project-longevity-map` | Project and dependency pins | `docs/index.html` |
+| `../aspectaris-db-longevity-research-sites` | Institution and site records | `docs/index.html` |
+| `../aspectaris-3d-earth` | Earth geometry and attribution | `docs/index.html` |
+| `../aspectaris-viewer-3d-globe` | Renderer and standalone demo | Vite build in `dist` |
 
 ## Develop and publish
 

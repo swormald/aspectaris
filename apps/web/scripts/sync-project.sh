@@ -9,7 +9,7 @@ while IFS=$'\t' read -r repo revision; do
   source="../../../$repo"
   target="$temp/projects/$revision"
   mkdir "$target"
-  if [[ "$repo" == globe-viewer ]]; then
+  if [[ "$repo" == aspectaris-viewer-3d-globe ]]; then
     git -C "$source" archive "$revision" public/manifest.json | tar -x -C "$target" --strip-components=1
     mkdir "$temp/viewer"
     git -C "$source" archive "$revision" src | tar -x -C "$temp/viewer" --strip-components=1
