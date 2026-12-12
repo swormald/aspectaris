@@ -393,11 +393,10 @@ dd { margin: 0.2rem 0 0; max-inline-size: 36ch; }
 .layout[hidden], #site-details[hidden], #site-picker[hidden], .panel-toggle[hidden] { display: none; }
 
 #open-repo {
-  position: absolute;
+  position: fixed;
   z-index: 3;
-  top: var(--space-1);
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: max(var(--space-2), env(safe-area-inset-bottom));
+  left: max(var(--gutter), env(safe-area-inset-left));
   padding: .35rem .65rem;
   background: var(--paper);
   color: #3D523D;
