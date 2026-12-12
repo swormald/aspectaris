@@ -32,11 +32,13 @@ body {
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(17rem, 27.5%);
+  grid-template-columns: minmax(17rem, 27.5%) minmax(0, 1fr);
+  grid-template-areas: "details viewer";
   flex: 1;
 }
 
 .map {
+  grid-area: viewer;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -214,6 +216,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 a:hover { text-decoration-thickness: 0.12em; }
 
 .site-panel {
+  grid-area: details;
   --rule: #93C193;
   display: flex;
   flex-direction: column;
@@ -222,7 +225,7 @@ a:hover { text-decoration-thickness: 0.12em; }
   padding: var(--space-4) var(--gutter);
   background: #3D523D;
   color: #FFF;
-  box-shadow: -12px 0 24px -10px rgb(var(--shadow-ink) / 0.48);
+  box-shadow: 12px 0 24px -10px rgb(var(--shadow-ink) / 0.48);
 }
 
 h2 {
@@ -334,6 +337,7 @@ dd { margin: 0.2rem 0 0; max-inline-size: 36ch; }
   .layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: "viewer" "details";
     flex: none;
     height: 100dvh;
   }
