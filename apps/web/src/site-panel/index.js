@@ -1,7 +1,20 @@
-export function createSitePanel(sites, onSelect, lookupInstitution) {
-  const picker = document.querySelector('#site-picker');
+export function bindDetailsDrawer() {
   const panel = document.querySelector('.site-panel');
   const panelToggle = document.querySelector('.panel-toggle');
+  function setPanelExpanded(expanded) {
+    panel.toggleAttribute('data-expanded', expanded);
+    panelToggle.setAttribute('aria-expanded', String(expanded));
+    panelToggle.setAttribute('aria-label', expanded ? 'Hide details' : 'Show details');
+  }
+
+  panelToggle.addEventListener('click', () => setPanelExpanded(!panel.hasAttribute('data-expanded')));
+
+  return setPanelExpanded;
+}
+
+export function createSitePanel(sites, onSelect, lookupInstitution) {
+  const picker = document.querySelector('#site-picker');
+  const setPanelExpanded = bindDetailsDrawer();
   const details = {
     name: document.querySelector('#site-name'),
     location: document.querySelector('#site-location'),
@@ -33,14 +46,6 @@ export function createSitePanel(sites, onSelect, lookupInstitution) {
     const site = sitesById.get(picker.value);
     if (site) onSelect(site);
   });
-
-  function setPanelExpanded(expanded) {
-    panel.toggleAttribute('data-expanded', expanded);
-    panelToggle.setAttribute('aria-expanded', String(expanded));
-    panelToggle.setAttribute('aria-label', expanded ? 'Hide site details' : 'Show site details');
-  }
-
-  panelToggle.addEventListener('click', () => setPanelExpanded(!panel.hasAttribute('data-expanded')));
 
   let selectionVersion = 0;
   return function showSite(site, expand) {

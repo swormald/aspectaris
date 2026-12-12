@@ -1,6 +1,7 @@
 import { dependency, readJson, webUrl } from './project-loader.js';
 import { showRepo } from './repo-browser.js';
 import { mountModel } from './model-renderer.js';
+import { bindDetailsDrawer } from './site-panel/index.js';
 
 const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
 const statsType = 'aspectaris.part-stats.v1';
@@ -61,30 +62,36 @@ export async function loadModelProject(config, url, supportedViewer) {
 }
 
 export async function showModel({ parts, modelUrl, stats = new Map() }, title) {
-  const content = showRepo(title);
-  const layout = document.createElement('div');
-  layout.className = 'model-layout';
-  const stage = document.createElement('div');
-  stage.className = 'model-stage';
-  const panel = document.createElement('section');
-  const picker = document.createElement('select');
-  picker.setAttribute('aria-label', 'Select model part');
-  const detail = document.createElement('div');
-  detail.setAttribute('aria-live', 'polite');
-  for (const part of parts) picker.add(new Option(part.label, part.id));
-  panel.append(picker, detail);
-  layout.append(stage, panel);
-  content.append(layout);
-  const byId = new Map(parts.map(part => [part.id, part]));
-  const renderer = await mountModel({ container: stage, modelUrl, parts, onSelect: select });
-  picker.addEventListener('change', () => select(picker.value));
-  select(parts[0].id);
+  const container = document.querySelector('#globe');
+  const stage = container.parentElement;
+  stage.dataset.model = '';
+  stage.querySelector('.map-loader').setAttribute('aria-label', 'Loading model');
+  document.querySelector('.map').setAttribute('aria-label', 'Interactive 3D model');
+  document.querySelector('.site-panel').setAttribute('aria-label', 'Model part details');
+  document.querySelector('.map-credits').textContent = title;
+  document.querySelector('.map-credits').setAttribute('aria-label', 'Project');
+  document.querySelector('#rotation-toggle').hidden = true;
 
-  function select(id) {
+  const setPanelExpanded = bindDetailsDrawer();
+  const heading = document.querySelector('#site-name');
+  heading.textContent = title;
+  const picker = document.querySelector('#site-picker');
+  picker.setAttribute('aria-label', 'Select model part');
+  const detail = document.querySelector('#site-details');
+  detail.replaceChildren();
+  for (const part of parts) picker.add(new Option(part.label, part.id));
+  const byId = new Map(parts.map(part => [part.id, part]));
+  const renderer = await mountModel({ container, modelUrl, parts, onSelect: id => select(id, true) });
+  picker.addEventListener('change', () => select(picker.value, true));
+  select(parts[0].id, false);
+  stage.dataset.ready = '';
+  stage.querySelector('.map-loader').hidden = true;
+
+  function select(id, expand) {
     picker.value = id;
     renderer.select(id);
-    const heading = document.createElement('h2');
     heading.textContent = byId.get(id).label;
+    if (expand) setPanelExpanded(true);
     const list = document.createElement('dl');
     for (const metric of stats.get(id)?.metrics || []) {
       const name = document.createElement('dt');
@@ -95,7 +102,7 @@ export async function showModel({ parts, modelUrl, stats = new Map() }, title) {
     }
     const note = document.createElement('p');
     note.textContent = stats.has(id) ? 'Synthetic demo data' : 'No statistics for this part';
-    detail.replaceChildren(heading, list, note);
+    detail.replaceChildren(list, note);
   }
 }
 
