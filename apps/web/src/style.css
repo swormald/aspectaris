@@ -393,7 +393,7 @@ dd { margin: 0.2rem 0 0; max-inline-size: 36ch; }
 .layout[hidden], #site-details[hidden], #site-picker[hidden], .panel-toggle[hidden] { display: none; }
 
 #open-repo {
-  position: fixed;
+  position: absolute;
   z-index: 3;
   bottom: max(var(--space-2), env(safe-area-inset-bottom));
   left: max(var(--gutter), env(safe-area-inset-left));
@@ -403,6 +403,8 @@ dd { margin: 0.2rem 0 0; max-inline-size: 36ch; }
   border: 1px solid currentColor;
   cursor: pointer;
 }
+
+body > #open-repo { position: fixed; }
 
 #repo-dialog {
   background: var(--paper);

@@ -16,6 +16,7 @@ export function repoManifestUrl(input, page) {
 }
 
 export function showRepo(title) {
+  document.body.prepend(document.querySelector('#open-repo'));
   document.querySelector('.layout').hidden = true;
   document.querySelector('#repo-view').hidden = false;
   document.querySelector('#repo-title').textContent = title;

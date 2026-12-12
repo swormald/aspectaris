@@ -8,7 +8,6 @@
   <title>Longevity Map</title>
 </head>
 <body>
-  <button type="button" id="open-repo">Open repo</button>
   <dialog id="repo-dialog">
     <form id="repo-form">
       <label for="repo-url">GitHub repo, Pages, or manifest URL</label>
@@ -23,6 +22,7 @@
   </section>
   <main class="layout">
     <section class="map" aria-label="Interactive world globe">
+      <button type="button" id="open-repo">Open repo</button>
       <div class="map-stage">
         <div id="globe"></div>
         <div class="map-loader" role="status" aria-label="Loading globe">
