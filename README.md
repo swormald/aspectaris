@@ -83,3 +83,13 @@ local demo available.
 The body is schematic and the stats are synthetic. A research atlas would
 need a licensed anatomical model, curated anatomy identifiers, sourced
 measurements or condition associations, and support for larger assets.
+
+### Stable model links
+
+An optional `latest.json` can declare `repoType: "redirect"` and a target
+with the expected type, UUID, full commit SHA, and manifest URL. Pass this
+link through **Open repo**. Aspectaris follows one hop, checks the pinned
+target, and resolves asset paths from the target manifest. A project can
+continue to pin a concrete manifest directly.
+
+[Heart model redirect](https://swormald.github.io/aspectaris-3d-human-body/heart/latest.json)

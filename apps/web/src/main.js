@@ -1,6 +1,6 @@
 import lock from '../project-lock.json';
 import modelLock from '../model-lock.json';
-import { loadEarth, loadProject, loadSites, manifest, readJson, webUrl } from './project-loader.js';
+import { loadEarth, loadProject, loadSites, manifest, readJson, resolveRepoManifest, webUrl } from './project-loader.js';
 import { repoManifestUrl, showRepo, showTable } from './repo-browser.js';
 import { mountGlobe } from './viewer/viewer.js';
 import { createSitePanel } from './site-panel/index.js';
@@ -82,8 +82,7 @@ async function start() {
   }
 
   repoInput.value = input;
-  const url = repoManifestUrl(input, page);
-  const entry = await manifest(url);
+  const { entry, url } = await resolveRepoManifest(repoManifestUrl(input, page));
   const title = entry.name || entry.repoType;
   document.title = `${title} · Aspectaris`;
 

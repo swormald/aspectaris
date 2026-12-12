@@ -18,11 +18,30 @@ export async function readJson(url) {
   return response.json();
 }
 
-export async function manifest(url, type) {
-  const entry = await readJson(url);
+function validateManifest(entry, url, type) {
   requireValid(entry?.schemaVersion === 1 && (!type || entry.repoType === type) && uuid.test(entry.id) && entry.entrypoints,
-    `Invalid ${type} manifest at ${url.pathname}`);
+    `Invalid ${type || 'repository'} manifest at ${url.pathname}`);
   return entry;
+}
+
+export async function manifest(url, type) {
+  return validateManifest(await readJson(url), url, type);
+}
+
+export async function resolveRepoManifest(url) {
+  const pointer = await readJson(url);
+  if (pointer?.repoType !== 'redirect') return { entry: validateManifest(pointer, url), url };
+
+  const { target } = pointer;
+  requireValid(pointer.schemaVersion === 1 && uuid.test(target?.id) && sha.test(target?.revision)
+    && typeof target.repoType === 'string' && target.repoType !== 'redirect', 'Invalid manifest redirect');
+  const resolved = webUrl(target.manifest, url);
+  requireValid(resolved.pathname.includes(`/${target.revision}/`), 'Manifest redirect must point to a pinned revision');
+  const response = await fetch(resolved, { redirect: 'error', credentials: 'omit' });
+  requireValid(response.ok, `Could not load the pinned manifest (HTTP ${response.status})`);
+  const entry = validateManifest(await response.json(), resolved, target.repoType);
+  requireValid(entry.id === target.id, 'Unexpected manifest UUID');
+  return { entry, url: resolved };
 }
 
 export async function dependency(ref, parent, type) {
