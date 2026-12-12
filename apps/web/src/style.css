@@ -32,7 +32,7 @@ body {
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(17rem, 27.5%) minmax(0, 1fr);
+  grid-template-columns: minmax(12.75rem, 20.625%) minmax(0, 1fr);
   grid-template-areas: "details viewer";
   flex: 1;
 }
