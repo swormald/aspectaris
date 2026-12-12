@@ -1,5 +1,6 @@
 import lock from '../project-lock.json';
-import { loadEarth, loadProject, loadSites, manifest } from './project-loader.js';
+import modelLock from '../model-lock.json';
+import { loadEarth, loadProject, loadSites, manifest, readJson, webUrl } from './project-loader.js';
 import { repoManifestUrl, showRepo, showTable } from './repo-browser.js';
 import { mountGlobe } from './viewer/viewer.js';
 import { createSitePanel } from './site-panel/index.js';
@@ -10,6 +11,10 @@ const status = document.querySelector('#map-status');
 const dialog = document.querySelector('#repo-dialog');
 const repoInput = document.querySelector('#repo-url');
 const viewer = { id: lock.viewer.id, revisions: [lock.viewer.revision, lock.live.viewerRevision] };
+const modelDemo = new URL(import.meta.env.PROD ? modelLock.liveProject : `./model-demo/${modelLock.project}/manifest.json`, page);
+const demoLink = new URL(page.pathname, page);
+demoLink.searchParams.set('repo', modelDemo.href);
+document.querySelector('#body-demo-link').href = demoLink.href;
 const initialCamera = { lat: 27, lng: -77, altitude: 1.75 };
 
 document.querySelector('#open-repo').addEventListener('click', () => dialog.showModal());
@@ -54,13 +59,25 @@ async function earthScene(url) {
   return { ...await loadEarth({ entry, url }), initialCamera };
 }
 
+async function openProject(url, entry) {
+  const project = entry || await manifest(url, 'project');
+  const configUrl = webUrl(project.entrypoints.project, url);
+  const config = await readJson(configUrl);
+  if (config.renderer === 'glb-parts-v1') {
+    const { loadModelProject, showModel } = await import('./model-project.js');
+    return showModel(await loadModelProject(config, configUrl, modelLock.viewer), project.name || '3D model');
+  }
+  if (config.renderer) throw new Error(`Unsupported project renderer: ${config.renderer}`);
+  showGlobe(await loadProject(configUrl, viewer, config));
+}
+
 async function start() {
   const input = page.searchParams.get('repo');
   if (!input) {
     const project = page.searchParams.get('project') || lock.live.project;
     const url = new URL(project, page);
     if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Project URLs must use HTTP or HTTPS.');
-    showGlobe(await loadProject(url, viewer));
+    await openProject(url);
     return;
   }
 
@@ -72,9 +89,14 @@ async function start() {
 
   switch (entry.repoType) {
     case 'project':
-      showGlobe(await loadProject(url, viewer));
+      await openProject(url, entry);
       break;
     case 'db-shard': {
+      if (entry.provides?.includes('aspectaris.part-stats.v1')) {
+        const { loadPartStats, showPartStats } = await import('./model-project.js');
+        showPartStats(await loadPartStats([{ entry, url }]), title);
+        break;
+      }
       const data = await loadSites([{ entry, url }]);
       if (page.searchParams.get('view') === 'globe') {
         showGlobe({ ...data, ...await earthScene(new URL(lock.live.earth)) });
@@ -86,9 +108,18 @@ async function start() {
       break;
     }
     case 'object-3d':
+      if (entry.format === 'glb-parts-v1') {
+        const { loadModelParts, showModel } = await import('./model-project.js');
+        await showModel(await loadModelParts({ entry, url }), title);
+        break;
+      }
       showGlobe({ ...await earthScene(url), sites: [] }, title);
       break;
     case 'viewer-3d': {
+      if (entry.id === modelLock.viewer.id) {
+        await openProject(modelDemo);
+        break;
+      }
       if (entry.id !== viewer.id) throw new Error('This viewer is not registered in Aspectaris.');
       const demoUrl = new URL(lock.live.demoShard);
       const demoShard = await manifest(demoUrl, 'db-shard');

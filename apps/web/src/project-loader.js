@@ -12,7 +12,7 @@ export function webUrl(path, base) {
   return url;
 }
 
-async function readJson(url) {
+export async function readJson(url) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Could not load ${url.pathname} (HTTP ${response.status})`);
   return response.json();
@@ -25,7 +25,7 @@ export async function manifest(url, type) {
   return entry;
 }
 
-async function dependency(ref, parent, type) {
+export async function dependency(ref, parent, type) {
   requireValid(ref?.repoType === type && uuid.test(ref.id) && sha.test(ref.revision), `Invalid ${type} reference`);
   const url = webUrl(ref.manifest, parent);
   requireValid(url.pathname.includes(`/${ref.revision}/`), `Unpinned ${type} manifest URL`);
@@ -34,10 +34,7 @@ async function dependency(ref, parent, type) {
   return { entry, url };
 }
 
-export async function loadProject(url, supportedViewer) {
-  const root = await manifest(url, 'project');
-  const configUrl = webUrl(root.entrypoints.project, url);
-  const config = await readJson(configUrl);
+export async function loadProject(url, supportedViewer, config) {
   requireValid(Array.isArray(config?.shards) && config.shards.length, 'Project has no data shards');
   requireValid(config.viewer?.id === supportedViewer.id && supportedViewer.revisions.includes(config.viewer.revision),
     'This app does not support the project’s viewer revision');
@@ -46,9 +43,9 @@ export async function loadProject(url, supportedViewer) {
     'Invalid initial camera');
 
   const [earth, , ...shards] = await Promise.all([
-    dependency(config.earth, configUrl, 'object-3d'),
-    dependency(config.viewer, configUrl, 'viewer-3d'),
-    ...config.shards.map(ref => dependency(ref, configUrl, 'db-shard')),
+    dependency(config.earth, url, 'object-3d'),
+    dependency(config.viewer, url, 'viewer-3d'),
+    ...config.shards.map(ref => dependency(ref, url, 'db-shard')),
   ]);
   return { ...await loadSites(shards), ...await loadEarth(earth), initialCamera };
 }

@@ -51,3 +51,35 @@ Each site retains its old ID as `legacyId` and points to its institution via
 `institutionId`. Edit shard records in the shard repo. Recognized chains
 share an institution UUID; other records initially have their own
 institution entry pending curation.
+
+## Body stats demo
+
+Start the app locally, choose **Open repo**, then **Open the body viewer demo**.
+Drag to orbit, scroll to zoom, and select a mesh or use the part picker to see
+synthetic metrics. The longevity globe remains the default project.
+
+The demo uses the same launcher and pinned manifest references as the map.
+It introduces a model viewer, a schematic GLB, and a stats shard.
+
+| Companion checkout | Public payload |
+|---|---|
+| `../aspectaris-project-body-demo` | Project manifest with `renderer: "glb-parts-v1"` and pinned object, viewer, and shard references |
+| `../aspectaris-3d-human-body` | Self-contained GLB and `parts.json`, mapping each stable UUID to a unique named model node |
+| `../aspectaris-db-body-part-stats` | `stats.json` with one record per part UUID, a label, and numeric metrics with optional units |
+| `../aspectaris-viewer-3d-model` | Generic Three.js model renderer and standalone browser demo |
+
+The model object declares `format: "glb-parts-v1"`. The shard declares
+`provides: ["aspectaris.part-stats.v1"]`, matching the viewer's `accepts`.
+The app joins `stats[].partId` to `parts[].id`. Keep the UUID when updating a
+mesh and update its node mapping if the node is renamed. A model can have
+parts without data. Duplicate records and stats for unknown parts fail when
+opening the project. The GLB must embed its buffers and images.
+
+Run `bash apps/web/scripts/sync-model-demo.sh` to restage the commits in
+`apps/web/model-lock.json`. The published app uses the pinned public project in `liveProject`, which
+resolves to the companion repos on GitHub. The staged snapshots keep the
+local demo available.
+
+The body is schematic and the stats are synthetic. A research atlas would
+need a licensed anatomical model, curated anatomy identifiers, sourced
+measurements or condition associations, and support for larger assets.

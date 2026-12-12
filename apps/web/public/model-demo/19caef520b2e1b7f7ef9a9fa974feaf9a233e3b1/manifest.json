@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "badaa52f-9f9e-5340-beb6-4438529efbcc",
+  "repoType": "db-shard",
+  "name": "Body part stats",
+  "entrypoints": {
+    "snapshot": "stats.json"
+  },
+  "provides": [
+    "aspectaris.part-stats.v1"
+  ]
+}

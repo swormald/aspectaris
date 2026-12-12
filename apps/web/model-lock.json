@@ -1,0 +1,16 @@
+{
+  "project": "fc43b339c790bc59384736be363d0b9a73fb62ed",
+  "viewer": {
+    "id": "3905030e-13c2-50de-843d-9dccf81d7249",
+    "repoType": "viewer-3d",
+    "revision": "447f4e488dba6d1d91c539eb38fbcf13eb2f616b",
+    "manifest": "../447f4e488dba6d1d91c539eb38fbcf13eb2f616b/manifest.json"
+  },
+  "repos": {
+    "aspectaris-3d-human-body": "e0f62125d8cc56f1bbfdfb81c2cd553d9e08949f",
+    "aspectaris-db-body-part-stats": "19caef520b2e1b7f7ef9a9fa974feaf9a233e3b1",
+    "aspectaris-viewer-3d-model": "447f4e488dba6d1d91c539eb38fbcf13eb2f616b",
+    "aspectaris-project-body-demo": "fc43b339c790bc59384736be363d0b9a73fb62ed"
+  },
+  "liveProject": "https://raw.githubusercontent.com/swormald/aspectaris-project-body-demo/775b7d3cd8b9a285dc7a046b58c4480536c47631/docs/manifest.json"
+}
