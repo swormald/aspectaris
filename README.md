@@ -27,23 +27,25 @@ npm --prefix apps/web run dev
 npm --prefix apps/web run build
 ```
 
-The app serves committed release snapshots from `apps/web/public/projects/`.
-The pinned renderer source is staged in `apps/web/src/viewer/`. This keeps the
-existing GitHub Pages build self-contained. GitHub Actions validates the
-default shard and publishes `apps/web/dist` on a push to `main`.
+Click **Open repo** in the live app and paste an Aspectaris GitHub repo URL,
+Pages URL, or direct manifest URL. The public manifest is `manifest.json`.
+Individual companion sites publish themselves through GitHub Actions.
 
-To open a different staged project, use
-`?project=./projects/<project-commit>/manifest.json`. A remote project can
-also supply HTTP(S) URLs if its host permits browser requests from the app.
-Project-relative dependency paths must resolve to their respective pinned
-manifest URLs. The app accepts the viewer revision registered in its lock.
+The live landing map loads a commit-pinned configuration from the project
+repo. The configuration pins its database, Earth assets, and registered
+viewer. The browser fetches the data and geometry from those companion
+commits. A direct database link opens a searchable table with a globe view.
+The viewer implementation ships with the app, and pasted links cannot install
+new viewer code.
 
-To release a change, edit and commit it in the companion repo, update the
-dependency pin in the Project Repo, and commit that project revision.
-Update `apps/web/project-lock.json` and run
-`bash apps/web/scripts/sync-project.sh` from the app repo. The sync exports
-the pinned commits and replaces the staged copies. Verify the build and
-include the refreshed snapshot in the app commit.
+To update the default release, publish the companion commits, update the
+project’s pins, and update `live` in `apps/web/project-lock.json`. When the
+viewer changes, run `bash apps/web/scripts/sync-project.sh` to export the
+registered viewer source from the sibling checkout before building.
+
+Older project links can still use the staged release under
+`apps/web/public/projects/`. For new repos, start with the
+[Aspectaris GitHub template](https://github.com/swormald/aspectaris-template).
 
 Each site retains its old ID as `legacyId` and points to its institution via
 `institutionId`. Edit shard records in the shard repo. Recognized chains
