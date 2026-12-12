@@ -20,7 +20,10 @@ export async function loadModelParts({ entry, url }) {
     nodes.add(part.node);
     ids.add(part.id);
   }
-  return { parts, modelUrl: webUrl(entry.entrypoints.model, url) };
+  const attribution = entry.entrypoints.attribution
+    ? await readJson(webUrl(entry.entrypoints.attribution, url))
+    : undefined;
+  return { parts, modelUrl: webUrl(entry.entrypoints.model, url), attribution };
 }
 
 export async function loadPartStats(sources) {
@@ -61,15 +64,25 @@ export async function loadModelProject(config, url, supportedViewer) {
   return { ...geometry, stats };
 }
 
-export async function showModel({ parts, modelUrl, stats = new Map() }, title) {
+export async function showModel({ parts, modelUrl, stats = new Map(), attribution }, title) {
   const container = document.querySelector('#globe');
   const stage = container.parentElement;
   stage.dataset.model = '';
   stage.querySelector('.map-loader').setAttribute('aria-label', 'Loading model');
   document.querySelector('.map').setAttribute('aria-label', 'Interactive 3D model');
   document.querySelector('.site-panel').setAttribute('aria-label', 'Model part details');
-  document.querySelector('.map-credits').textContent = title;
-  document.querySelector('.map-credits').setAttribute('aria-label', 'Project');
+  const credits = document.querySelector('.map-credits');
+  credits.textContent = title;
+  credits.setAttribute('aria-label', 'Model attribution');
+  if (attribution) {
+    const source = document.createElement('a');
+    source.href = webUrl(attribution.release);
+    source.textContent = attribution.creator;
+    const license = document.createElement('a');
+    license.href = webUrl(attribution.licenseUrl);
+    license.textContent = attribution.license;
+    credits.append(' · ', source, ' · ', license);
+  }
   document.querySelector('#rotation-toggle').hidden = true;
 
   const setPanelExpanded = bindDetailsDrawer();
