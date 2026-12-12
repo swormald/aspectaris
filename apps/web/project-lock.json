@@ -1,0 +1,13 @@
+{
+  "defaultProject": "6c75e6a288f6be5085fdd769741bec883370e392",
+  "viewer": {
+    "id": "294beb42-c52f-5e26-97d9-7ae4700a1ccb",
+    "revision": "74ff84f3318d8647491b29fc941d69575c5a2827"
+  },
+  "repos": {
+    "longevity-institutions": "0327d26f7f61d4feb1176902f5fdf6b004462baf",
+    "earth-globe": "d8adb44f0649c855e4828429faf33dd509210622",
+    "globe-viewer": "74ff84f3318d8647491b29fc941d69575c5a2827",
+    "longevity-world-project": "6c75e6a288f6be5085fdd769741bec883370e392"
+  }
+}

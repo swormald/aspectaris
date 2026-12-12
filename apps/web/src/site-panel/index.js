@@ -1,4 +1,4 @@
-export function createSitePanel(sites, onSelect) {
+export function createSitePanel(sites, onSelect, lookupInstitution) {
   const picker = document.querySelector('#site-picker');
   const panel = document.querySelector('.site-panel');
   const panelToggle = document.querySelector('.panel-toggle');
@@ -7,6 +7,8 @@ export function createSitePanel(sites, onSelect) {
     location: document.querySelector('#site-location'),
     addressRow: document.querySelector('#site-address-row'),
     address: document.querySelector('#site-address'),
+    institutionRow: document.querySelector('#site-institution-row'),
+    institution: document.querySelector('#site-institution'),
     focus: document.querySelector('#site-focus'),
     type: document.querySelector('#site-type'),
     website: document.querySelector('#site-website'),
@@ -14,6 +16,7 @@ export function createSitePanel(sites, onSelect) {
   };
 
   const locations = new Map();
+  const sitesById = new Map(sites.map(site => [site.id, site]));
   const sortedSites = [...sites].sort((left, right) =>
     left.location.localeCompare(right.location) || left.name.localeCompare(right.name)
   );
@@ -27,7 +30,8 @@ export function createSitePanel(sites, onSelect) {
     locations.get(site.location).append(new Option(site.name, site.id));
   }
   picker.addEventListener('change', () => {
-    onSelect(sites.find(site => site.id === picker.value));
+    const site = sitesById.get(picker.value);
+    if (site) onSelect(site);
   });
 
   function setPanelExpanded(expanded) {
@@ -38,6 +42,7 @@ export function createSitePanel(sites, onSelect) {
 
   panelToggle.addEventListener('click', () => setPanelExpanded(!panel.hasAttribute('data-expanded')));
 
+  let selectionVersion = 0;
   return function showSite(site, expand) {
     picker.value = site.id;
     details.name.textContent = site.name;
@@ -49,6 +54,15 @@ export function createSitePanel(sites, onSelect) {
     details.website.href = site.website;
     details.websiteDomain.textContent = new URL(site.website).hostname.replace(/^www\./, '');
     details.website.setAttribute('aria-label', `Visit ${site.name} website (opens in a new tab)`);
-    if (expand) setPanelExpanded(true);
+    const version = ++selectionVersion;
+    details.institutionRow.hidden = true;
+    if (expand) {
+      setPanelExpanded(true);
+      lookupInstitution(site.id).then(institution => {
+        if (version !== selectionVersion || !institution || institution.name === site.name) return;
+        details.institution.textContent = institution.name;
+        details.institutionRow.hidden = false;
+      }).catch(error => console.warn('Institution details are unavailable', error));
+    }
   };
 }

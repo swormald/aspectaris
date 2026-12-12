@@ -1,0 +1,104 @@
+const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
+const sha = /^[\da-f]{40}$/;
+
+function requireValid(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+function webUrl(path, base) {
+  requireValid(typeof path === 'string' && path.length, 'Missing URL');
+  const url = new URL(path, base);
+  requireValid(['http:', 'https:'].includes(url.protocol), 'Expected HTTP or HTTPS URL');
+  return url;
+}
+
+async function readJson(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Could not load ${url.pathname} (HTTP ${response.status})`);
+  return response.json();
+}
+
+async function manifest(url, type) {
+  const entry = await readJson(url);
+  requireValid(entry?.schemaVersion === 1 && entry.repoType === type && uuid.test(entry.id) && entry.entrypoints,
+    `Invalid ${type} manifest at ${url.pathname}`);
+  return entry;
+}
+
+async function dependency(ref, parent, type) {
+  requireValid(ref?.repoType === type && uuid.test(ref.id) && sha.test(ref.revision), `Invalid ${type} reference`);
+  const url = webUrl(ref.manifest, parent);
+  requireValid(url.pathname.includes(`/${ref.revision}/`), `Unpinned ${type} manifest URL`);
+  const entry = await manifest(url, type);
+  requireValid(entry.id === ref.id, `Unexpected ${type} UUID`);
+  return { entry, url };
+}
+
+export async function loadProject(url, supportedViewer) {
+  const root = await manifest(url, 'project');
+  const configUrl = webUrl(root.entrypoints.project, url);
+  const config = await readJson(configUrl);
+  requireValid(Array.isArray(config?.shards) && config.shards.length, 'Project has no data shards');
+  requireValid(config.viewer?.id === supportedViewer.id && config.viewer.revision === supportedViewer.revision,
+    'This app does not support the project’s viewer revision');
+  const { initialCamera } = config;
+  requireValid(initialCamera && [initialCamera.lat, initialCamera.lng, initialCamera.altitude].every(Number.isFinite),
+    'Invalid initial camera');
+
+  const [earth, , ...shards] = await Promise.all([
+    dependency(config.earth, configUrl, 'object-3d'),
+    dependency(config.viewer, configUrl, 'viewer-3d'),
+    ...config.shards.map(ref => dependency(ref, configUrl, 'db-shard')),
+  ]);
+  const [world, ...snapshots] = await Promise.all([
+    readJson(webUrl(earth.entry.entrypoints.countries, earth.url)),
+    ...shards.map(({ entry, url }) => readJson(webUrl(entry.entrypoints.snapshot, url))),
+  ]);
+  requireValid(world?.objects?.countries && world.objects.land, 'Invalid Earth geometry');
+
+  const sitesById = new Map();
+  const shardsBySite = new Map();
+  for (const [index, snapshot] of snapshots.entries()) {
+    requireValid(Array.isArray(snapshot), 'Invalid site snapshot');
+    for (const site of snapshot) {
+      requireValid(site && uuid.test(site.id) && uuid.test(site.institutionId)
+        && ['name', 'location', 'focus', 'type', 'website'].every(key => typeof site[key] === 'string' && site[key].trim())
+        && Number.isFinite(site.lat) && Math.abs(site.lat) <= 90
+        && Number.isFinite(site.lng) && Math.abs(site.lng) <= 180,
+      'Invalid site record');
+      webUrl(site.website);
+      requireValid(!sitesById.has(site.id), `Duplicate site UUID: ${site.id}`);
+      sitesById.set(site.id, site);
+      shardsBySite.set(site.id, shards[index]);
+    }
+  }
+  requireValid(sitesById.size, 'Project has no sites');
+
+  const indexes = new Map();
+  async function lookupInstitution(siteId) {
+    const site = sitesById.get(siteId);
+    if (!site) return;
+    const shard = shardsBySite.get(siteId);
+    if (!indexes.has(shard)) {
+      const index = readJson(webUrl(shard.entry.entrypoints.recordIndex, shard.url));
+      indexes.set(shard, index);
+      index.catch(() => indexes.delete(shard));
+    }
+    const index = await indexes.get(shard);
+    const record = index[site.institutionId];
+    requireValid(record?.type === 'institution'
+      && record.path === `records/institutions/${site.institutionId}.json`, 'Invalid institution reference');
+    const institution = await readJson(webUrl(record.path, shard.url));
+    requireValid(institution?.id === site.institutionId && typeof institution.name === 'string', 'Invalid institution record');
+    return institution;
+  }
+
+  return {
+    lookupInstitution,
+    sites: [...sitesById.values()],
+    sitesById,
+    world,
+    regionsUrl: webUrl(earth.entry.entrypoints.regions, earth.url).href,
+    initialCamera,
+  };
+}
