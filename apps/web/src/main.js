@@ -3,7 +3,7 @@ import modelLock from '../model-lock.json';
 import { loadEarth, loadProject, loadSites, manifest, readJson, resolveRepoManifest, webUrl } from './project-loader.js';
 import { repoManifestUrl, showRepo, showTable } from './repo-browser.js';
 import { mountGlobe } from './viewer/viewer.js';
-import { addProjectNavigation, openCollection, selectProjectModel } from './project-graph.js';
+import { addProjectNavigation, openCollection, readProjectScene } from './project-graph.js';
 import { createSitePanel } from './site-panel/index.js';
 import './style.css';
 
@@ -84,12 +84,11 @@ async function openProject(url, entry) {
   if (config.schemaVersion === 2) {
     if (config.kind !== 'scene') throw new Error('Unsupported project kind.');
     if (!['glb-parts-v1', 'globe-v1'].includes(config.renderer)) throw new Error('Unsupported project renderer.');
-    const model = selectProjectModel(config, page.searchParams.get('model'));
-    config.object = model.active;
-    config.earth = model.active;
-    config.shards = model.shards;
-    config.shardKeys = model.shardKeys;
-    onPartSelect = addProjectNavigation(config, model, configUrl, page);
+    const scene = readProjectScene(config, page.searchParams.get('model'));
+    config[config.renderer === 'globe-v1' ? 'earth' : 'object'] = scene.model;
+    config.shards = scene.shards;
+    config.shardKeys = scene.shardKeys;
+    onPartSelect = addProjectNavigation(config, scene.selected, configUrl, page);
   }
   if (config.renderer === 'glb-parts-v1') {
     const { loadModelProject, showModel } = await import('./model-project.js');

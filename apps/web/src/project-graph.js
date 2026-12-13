@@ -47,19 +47,22 @@ export function openCollection(config, title, base, page) {
   }
 }
 
-export function selectProjectModel(config, requestedModel) {
-  const models = dependencies(config.models, 'models');
-  const selected = requestedModel || config.defaultModel;
-  const active = models.find(([key]) => key === selected);
-  if (!active) throw new Error('The selected model is not available in this project.');
+export function readProjectScene(config, legacyModelKey) {
+  let model = config.model;
+  let selected;
+  // Older pinned scene configurations can still open one model at a time.
+  if (!model) {
+    const models = dependencies(config.models, 'models');
+    selected = legacyModelKey || config.defaultModel;
+    model = models.find(([key]) => key === selected)?.[1];
+  }
+  if (!model) throw new Error('The project model is not available.');
   const shards = dependencies(config.shards, 'shards').filter(([, ref]) => {
     if (ref?.models === undefined) return true;
-    if (!Array.isArray(ref.models) || !ref.models.every(key => models.some(([model]) => model === key))) {
-      throw new Error('A shard references an unknown project model.');
-    }
+    if (!selected || !Array.isArray(ref.models)) throw new Error('Invalid model scope on a shard.');
     return ref.models.includes(selected);
   });
-  return { selected, models, active: active[1], shards: shards.map(([, ref]) => ref), shardKeys: shards.map(([key]) => key) };
+  return { selected, model, shards: shards.map(([, ref]) => ref), shardKeys: shards.map(([key]) => key) };
 }
 
 function fillLinks(list, refs, page) {
@@ -74,24 +77,8 @@ function fillLinks(list, refs, page) {
   }
 }
 
-export function addProjectNavigation(config, model, base, page) {
+export function addProjectNavigation(config, selected, base, page) {
   const panel = document.querySelector('.site-panel');
-  if (model.models.length > 1) {
-    const label = document.createElement('label');
-    label.className = 'project-model-picker';
-    label.textContent = 'Model';
-    const picker = document.createElement('select');
-    for (const [key, ref] of model.models) picker.add(new Option(ref.name || key, key));
-    picker.value = model.selected;
-    picker.addEventListener('change', () => {
-      const target = new URL(page);
-      target.searchParams.set('model', picker.value);
-      window.location.assign(target);
-    });
-    label.append(picker);
-    panel.querySelector('.site-heading').before(label);
-  }
-
   const groups = [
     ['Sub-projects', projectRefs(config.subprojects, base)],
     ['Parent projects', projectRefs(config.parents, base)],
@@ -112,7 +99,9 @@ export function addProjectNavigation(config, model, base, page) {
     for (const { group, list, refs } of groups) {
       const visible = refs.filter(({ from }) => {
         if (!from) return true;
-        if (from.model) return from.model === model.selected && (!from.partId || from.partId === partId);
+        if (from.model && from.model !== selected) return false;
+        if (from.partId) return from.partId === partId;
+        if (from.model) return true;
         if (from.shard) return records.some(record => record.shard === from.shard
           && (!from.recordId || record.recordId === from.recordId));
         return false;

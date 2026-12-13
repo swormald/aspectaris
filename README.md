@@ -54,7 +54,7 @@ institution entry pending curation.
 
 ## Body stats demo
 
-Start the app locally, choose **Open repo**, then **Open the body viewer demo**.
+Start the app locally, choose **Open repo**, then **Open the schematic body stats demo**.
 Drag to orbit, scroll to zoom, and select a mesh or use the part picker to see
 synthetic metrics. The longevity globe remains the default project.
 
@@ -80,7 +80,7 @@ Run `bash apps/web/scripts/sync-model-demo.sh` to restage the commits in
 resolves to the companion repos on GitHub. The staged snapshots keep the
 local demo available.
 
-The body is schematic and the stats are synthetic. A research atlas would
+The schematic demo’s stats are synthetic. The separate Body Project opens the full-body reference model and links to the Heart Project. A research atlas would
 need a licensed anatomical model, curated anatomy identifiers, sourced
 measurements or condition associations, and support for larger assets.
 
