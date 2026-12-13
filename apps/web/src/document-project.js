@@ -46,7 +46,8 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
   intervention.add(new Option('All interventions', ''));
   for (const strategy of strategies) intervention.add(new Option(strategy));
   filters.append(diagnosis, intervention);
-  panel.querySelector('.panel-header').after(filters);
+  const header = panel.querySelector('.panel-header');
+  header.after(filters);
 
   const gallery = element('section', '', 'document-content');
   gallery.setAttribute('aria-label', 'Research publications');
@@ -56,7 +57,17 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
     : sitesById.has(requestedOrg) && page.searchParams.get('scope') === 'research' ? 'research' : 'world';
   panel.dataset.documentScope = scope;
   const stage = document.querySelector('.map-stage');
-  const transitions = createProjectTransitions(stage, ref => ref.href, { continuousZoom: scope === 'world' });
+  const paperInformation = scope === 'paper' ? element('section', '', 'document-paper-information') : undefined;
+  const returnControl = paperInformation ? element('div', '', 'document-return') : undefined;
+  if (paperInformation) {
+    paperInformation.setAttribute('aria-label', 'Publication information');
+    gallery.setAttribute('aria-label', 'Publication document');
+    filters.after(paperInformation);
+    header.querySelector('#open-repo').before(returnControl);
+  }
+  const transitions = createProjectTransitions(stage, ref => ref.href, {
+    continuousZoom: scope === 'world', upHost: returnControl,
+  });
   (scope === 'world' ? document.querySelector('#site-details') : stage).append(gallery);
 
   let galleryRequest;
@@ -98,7 +109,7 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
 
   async function showPaper(id) {
     const heading = element('h1', 'Loading paper…');
-    gallery.replaceChildren(heading);
+    paperInformation.replaceChildren(heading);
     try {
       if (!uuid.test(id)) throw new Error('Invalid paper ID.');
       const recordUrl = webUrl(id + '.json', records);
@@ -110,9 +121,11 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
         throw new Error('Paper is outside this organization.');
       }
       const assetsBase = papers.entrypoints.snapshot ? webUrl(papers.entrypoints.snapshot, paperUrl) : paperUrl;
-      render(gallery, { paper, organizations: sitesById, recordUrl, assetsBase });
+      paperInformation.replaceChildren();
+      render(gallery, { paper, organizations: sitesById, recordUrl, assetsBase, detailsContainer: paperInformation });
     } catch {
       heading.textContent = 'Could not load paper';
+      paperInformation.replaceChildren(heading);
     }
   }
 
@@ -195,7 +208,7 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
     document.querySelector('.panel-toggle').hidden = true;
     document.querySelector('#site-details').replaceChildren();
     document.querySelector('#site-name').textContent = organization.name;
-    diagnosis.textContent = organization.location;
+    diagnosis.textContent = paperInformation ? organization.name + ' · ' + organization.location : organization.location;
     filters.append(sourceLink('Organization website', organization.website));
     intervention.hidden = scope === 'paper';
 

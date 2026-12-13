@@ -599,8 +599,36 @@ body > #open-repo {
 .document-open-record { margin-top: .5rem; }
 .document-open-record:not([hidden]) { display: inline-block; }
 
-.site-panel[data-document-scope="research"] .site-card,
-.site-panel[data-document-scope="paper"] .site-card { max-height: 72%; }
+.site-panel[data-document-scope="research"] .site-card { max-height: 72%; }
+.site-panel[data-document-scope="paper"] .site-card { display: none; }
+
+.document-paper-information {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+
+.document-paper-information:empty { display: none; }
+
+.document-paper-information h1 {
+  margin-block: 0 .65rem;
+  font-size: clamp(1.15rem, 1.7vw, 1.7rem);
+  line-height: 1.16;
+}
+
+.document-paper-information h2 { font-size: 1rem; }
+.document-paper-information .publication-detail__facts { grid-template-columns: 1fr; gap: .18rem; }
+.document-paper-information .publication-detail__facts dd + dt { margin-top: .35rem; }
+
+.document-return { margin-inline-start: auto; }
+.document-return .project-step { position: relative; inset: auto; }
+.document-return .project-step summary { width: 2rem; height: 2rem; }
+
+@media (max-width: 720px) {
+  .site-panel[data-document-scope="paper"] { max-height: 38dvh; }
+}
 
 .map-stage[data-document-viewer]::before { display: none; }
 
@@ -620,4 +648,9 @@ body > #open-repo {
   font-size: clamp(1.5rem, 3.2vw, 2.75rem);
   line-height: 1.1;
   margin: 0 0 1rem;
+}
+
+.map-stage[data-document-viewer="paper"] .document-content:has(> .publication-detail__preview--fill) {
+  overflow: hidden;
+  padding: 0;
 }
