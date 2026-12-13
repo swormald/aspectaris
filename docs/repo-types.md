@@ -73,6 +73,3 @@ A `latest.json` can declare `repoType: "redirect"` and link to a pinned
 manifest by UUID, type, commit SHA, and URL. The app follows one hop and
 resolves payload paths from the target. Project dependencies use concrete
 pins. [Full-body example](https://swormald.github.io/aspectaris-3d-human-body/full-body/latest.json)
-
-The [template](https://github.com/swormald/aspectaris-template#readme) is
-an optional starter. The runtime uses the published manifests directly.

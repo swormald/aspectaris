@@ -44,8 +44,8 @@ viewer changes, run `bash apps/web/scripts/sync-project.sh` to export the
 registered viewer source from the sibling checkout before building.
 
 Older project links can still use the staged release under
-`apps/web/public/projects/`. For new repos, start with the
-[Aspectaris GitHub template](https://github.com/swormald/aspectaris-template).
+`apps/web/public/projects/`. For new repos, use the
+[repo structure guide](docs/repo-types.md).
 
 Each site retains its old ID as `legacyId` and points to its institution via
 `institutionId`. Edit the snapshot in the shard repo. Recognized chains
