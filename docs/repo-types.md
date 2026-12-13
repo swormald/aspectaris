@@ -132,6 +132,39 @@ its registered renderers.
 [Globe viewer](https://github.com/swormald/aspectaris-viewer-3d-globe#readme) ·
 [Model viewer](https://github.com/swormald/aspectaris-viewer-3d-model#readme)
 
+## Document viewer
+
+**`repoType: "viewer-document"`**.
+
+```text
+aspectaris-viewer-pdf-db/
+├── README.md
+├── manifest.json
+├── src/
+│   ├── viewer.js
+│   └── style.css
+├── site/
+│   └── index.html
+└── .github/workflows/deploy-pages.yml
+```
+
+The PDF database viewer renders a gallery and emits a selection. The
+individual PDF viewer renders the selected record, its source links, and
+an optional PDF preview. Each repo declares the paper formats it accepts.
+The app bundles both modules from the commit pins in
+`apps/web/document-viewer-lock.json`.
+
+A project with `kind: "document-collection"` declares pinned
+`viewers.world`, `viewers.gallery`, `viewers.paper`,
+`shards.organizations`, and `shards.publications`, plus the globe model
+and initial camera. Only the world scope loads the globe model. The
+gallery reads an index by organization UUID. The PDF viewer reads an
+individual record by paper UUID.
+
+[PDF database viewer](https://github.com/swormald/aspectaris-viewer-pdf-db) ·
+[PDF viewer](https://github.com/swormald/aspectaris-viewer-pdf) ·
+[OT project](https://github.com/swormald/aspectaris-project-ot-research)
+
 ## 3D object
 
 **`repoType: "object-3d"`**.

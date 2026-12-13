@@ -1,7 +1,0 @@
-{
-  "schemaVersion": 2,
-  "kind": "scene",
-  "renderer": "ot-research-v1",
-  "organizations": "organizations/manifest.json",
-  "papers": "papers/manifest.json"
-}

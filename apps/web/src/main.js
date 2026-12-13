@@ -78,9 +78,12 @@ async function openProject(url, entry) {
   if (config.schemaVersion !== undefined && config.schemaVersion !== 2) {
     throw new Error('Unsupported project configuration version.');
   }
-  if (config.schemaVersion === 2 && config.kind === 'scene' && config.renderer === 'ot-research-v1') {
-    const { openOtResearch } = await import('./ot-research.js');
-    return openOtResearch(config, configUrl, page, showGlobe, () => earthScene(new URL(lock.live.earth)));
+  if (config.schemaVersion === 2 && config.kind === 'document-collection') {
+    const [{ openDocumentProject }, { documentViewer }] = await Promise.all([
+      import('./document-project.js'),
+      import('./document-viewers.js'),
+    ]);
+    return openDocumentProject(config, configUrl, page, { title, showGlobe, globe: viewer, documentViewer });
   }
   if (config.schemaVersion === 2 && config.kind === 'collection') {
     openCollection(config, title, configUrl, page);
@@ -119,7 +122,14 @@ async function start() {
   }
 
   repoInput.value = input;
-  const { entry, url } = await resolveRepoManifest(repoManifestUrl(input, page));
+  const requested = repoManifestUrl(input, page);
+  if (requested.origin === page.origin && requested.pathname === new URL('./projects/ot-research/manifest.json', page).pathname) {
+    const canonical = new URL(page);
+    canonical.searchParams.set('repo', 'https://github.com/swormald/aspectaris-project-ot-research');
+    window.location.replace(canonical);
+    return;
+  }
+  const { entry, url } = await resolveRepoManifest(requested);
   const title = entry.name || entry.repoType;
   document.title = `${title} · Aspectaris`;
 

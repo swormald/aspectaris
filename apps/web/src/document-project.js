@@ -1,5 +1,5 @@
 import { createProjectTransitions } from './project-transitions.js';
-import { manifest, readJson, webUrl } from './project-loader.js';
+import { dependency, loadEarth, readJson, webUrl } from './project-loader.js';
 
 const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
 
@@ -18,16 +18,14 @@ function sourceLink(label, url) {
   return link;
 }
 
-export async function openOtResearch(config, base, page, showGlobe, earthScene) {
-  const orgUrl = webUrl(config.organizations, base);
-  const paperUrl = webUrl(config.papers, base);
-  const [org, papers] = await Promise.all([
-    manifest(orgUrl, 'db-shard'),
-    manifest(paperUrl, 'db-shard'),
+export async function openDocumentProject(config, base, page, { title, showGlobe, globe, documentViewer }) {
+  const [{ entry: org, url: orgUrl }, { entry: papers, url: paperUrl }] = await Promise.all([
+    dependency(config.shards.organizations, base, 'db-shard'),
+    dependency(config.shards.publications, base, 'db-shard'),
   ]);
-  if (!org.provides?.includes('aspectaris.ot-organizations.v1')
-    || !papers.provides?.includes('aspectaris.ot-papers.v1')) {
-    throw new Error('Unsupported OT research database.');
+  if (!org.provides?.includes(config.formats.organizations)
+    || !papers.provides?.includes(config.formats.publications)) {
+    throw new Error('Unsupported document project data format.');
   }
   const sites = await readJson(webUrl(org.entrypoints.snapshot, orgUrl));
   const sitesById = new Map(sites.map(site => [site.id, site]));
@@ -37,11 +35,11 @@ export async function openOtResearch(config, base, page, showGlobe, earthScene) 
   const byOrganization = webUrl(papers.entrypoints.byOrganization, paperUrl);
   const records = webUrl(papers.entrypoints.records, paperUrl);
   const panel = document.querySelector('.site-panel');
-  panel.setAttribute('aria-label', 'OT research organizations');
+  panel.setAttribute('aria-label', 'Research organizations');
 
-  const filters = element('div', '', 'ot-filters');
-  filters.append(element('strong', 'OT Research Atlas'));
-  const diagnosis = element('p', 'Autism and sensory differences');
+  const filters = element('div', '', 'document-filters');
+  filters.append(element('strong', title));
+  const diagnosis = element('p', config.population);
   const intervention = element('select');
   intervention.setAttribute('aria-label', 'Intervention');
   const strategies = [...new Set(sites.flatMap(site => site.strategies))].sort();
@@ -50,19 +48,18 @@ export async function openOtResearch(config, base, page, showGlobe, earthScene) 
   filters.append(diagnosis, intervention);
   panel.querySelector('.panel-header').after(filters);
 
-  const gallery = element('section', '', 'ot-gallery');
+  const gallery = element('section', '', 'document-content');
   gallery.setAttribute('aria-label', 'Research publications');
   const requestedOrg = page.searchParams.get('organization');
   const requestedPaper = page.searchParams.get('paper');
   const scope = sitesById.has(requestedOrg) && requestedPaper ? 'paper'
     : sitesById.has(requestedOrg) && page.searchParams.get('scope') === 'research' ? 'research' : 'world';
-  panel.dataset.otScope = scope;
-  const detail = element('article', '', 'ot-paper-detail');
+  panel.dataset.documentScope = scope;
   const stage = document.querySelector('.map-stage');
   const transitions = createProjectTransitions(stage, ref => ref.href);
   (scope === 'world' ? document.querySelector('#site-details') : stage).append(gallery);
 
-  const galleries = new Map();
+  let galleryRequest;
   let activeSite;
   let selectedPaper;
   let galleryVersion = 0;
@@ -94,33 +91,17 @@ export async function openOtResearch(config, base, page, showGlobe, earthScene) 
 
   async function showPaper(id) {
     const heading = element('h1', 'Loading paper…');
-    detail.replaceChildren(heading);
-    gallery.replaceChildren(detail);
+    gallery.replaceChildren(heading);
     try {
       if (!uuid.test(id)) throw new Error('Invalid paper ID.');
-      const paper = await readJson(webUrl(id + '.json', records));
-      if (paper.id !== id) throw new Error('Unexpected paper ID.');
-      heading.textContent = paper.title;
-      detail.append(element('p', [paper.author, paper.year, paper.design].join(' · ')));
-      const facts = element('dl', '', 'ot-paper-facts');
-      for (const [label, value] of [
-        ['Population', paper.population], ['Ages studied', paper.age], ['Intervention', paper.strategy],
-        ['Outcomes studied', paper.outcome],
-      ]) facts.append(element('dt', label), element('dd', value));
-      detail.append(facts);
-      const affiliations = element('ul');
-      for (const { id: orgId, role, source } of paper.organizations) {
-        const organization = sitesById.get(orgId);
-        if (!organization) continue;
-        const row = element('li');
-        row.append(sourceLink(organization.name, organization.website), document.createTextNode(' · ' + role + ' · '), sourceLink('Source', source));
-        affiliations.append(row);
+      const [paper, render] = await Promise.all([
+        readJson(webUrl(id + '.json', records)),
+        viewerModule,
+      ]);
+      if (paper.id !== id || !paper.organizations.some(org => org.id === activeSite)) {
+        throw new Error('Paper is outside this organization.');
       }
-      detail.append(element('h3', 'Organizations'), affiliations);
-      const links = element('p', '', 'ot-paper-links');
-      links.append(sourceLink('Open publication source', paper.source));
-      if (paper.pdf) links.append(sourceLink('Open PDF', paper.pdf));
-      detail.append(links);
+      render(gallery, { paper, organizations: sitesById });
     } catch {
       heading.textContent = 'Could not load paper';
     }
@@ -144,41 +125,27 @@ export async function openOtResearch(config, base, page, showGlobe, earthScene) 
     const heading = element('h1', 'Publications');
     gallery.replaceChildren(heading, element('p', 'Loading publications…'));
     try {
-      if (!galleries.has(id)) {
-        const request = readJson(webUrl(id + '.json', byOrganization));
-        request.catch(() => galleries.delete(id));
-        galleries.set(id, request);
+      if (!galleryRequest) {
+        galleryRequest = readJson(webUrl(id + '.json', byOrganization));
+        galleryRequest.catch(() => { galleryRequest = undefined; });
       }
-      const rows = await galleries.get(id);
+      const [rows, render] = await Promise.all([galleryRequest, viewerModule]);
       if (version !== galleryVersion) return;
       const filtered = rows.filter(row => !intervention.value || row.strategy === intervention.value);
-      const list = element('ul', '', 'ot-publication-list');
-      for (const row of filtered) {
-        const card = element('button', '', 'ot-publication');
-        card.type = 'button';
-        const thumbnail = element('span', String(row.year), 'ot-citation-thumbnail');
-        thumbnail.setAttribute('aria-hidden', 'true');
-        const summary = element('span');
-        summary.append(element('strong', row.title), element('small', [row.year, row.design].join(' · ')));
-        card.append(thumbnail, summary);
-        card.setAttribute('aria-pressed', 'false');
-        card.onclick = () => {
-          list.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
-          card.setAttribute('aria-pressed', 'true');
-          selectedPaper = row;
-          updateNavigation();
-          openPaper.href = scopeLink(row.title, id, row.id).href;
-          openPaper.hidden = false;
-        };
-        const item = element('li');
-        item.append(card);
-        list.append(item);
-      }
-      const openPaper = element('a', 'Open selected paper', 'ot-open-paper');
+      const tiles = element('div');
+      const openPaper = element('a', 'Open selected paper', 'document-open-record');
       openPaper.hidden = true;
-      gallery.replaceChildren(heading,
-        filtered.length ? list : element('p', 'No publications for this intervention at this organization.'), openPaper);
-      if (filtered.length === 1) list.querySelector('button').click();
+      gallery.replaceChildren(heading, tiles, openPaper);
+      if (!filtered.length) {
+        tiles.append(element('p', 'No publications match this intervention.'));
+        return;
+      }
+      render(tiles, { rows: filtered, onSelect(row) {
+        selectedPaper = row;
+        updateNavigation();
+        openPaper.href = scopeLink(row.title, id, row.id).href;
+        openPaper.hidden = false;
+      } });
     } catch {
       if (version === galleryVersion) gallery.replaceChildren(element('p', 'Could not load publications.'));
     }
@@ -188,16 +155,27 @@ export async function openOtResearch(config, base, page, showGlobe, earthScene) 
     if (id === activeSite || (scope !== 'world' && id !== requestedOrg)) return;
     selectOrganization(id);
   }
+  const viewerModule = scope === 'world' ? undefined : documentViewer(
+    config.viewers[scope === 'research' ? 'gallery' : 'paper'], base, config.formats.publications,
+    scope === 'research' ? 'gallery' : 'paper',
+  );
   if (scope === 'world') {
     onSelect.setZoomReader = transitions.setZoomReader;
-    const earth = await earthScene();
-    showGlobe({ ...earth, sites, sitesById, lookupInstitution: async () => undefined }, 'OT Research Atlas', onSelect);
+    if (config.viewers.world?.id !== globe.id || !globe.revisions.includes(config.viewers.world.revision)) {
+      throw new Error('Unsupported globe viewer revision.');
+    }
+    const [model] = await Promise.all([
+      dependency(config.model, base, 'object-3d'),
+      dependency(config.viewers.world, base, 'viewer-3d'),
+    ]);
+    const earth = { ...await loadEarth(model), initialCamera: config.initialCamera };
+    showGlobe({ ...earth, sites, sitesById, lookupInstitution: async () => undefined }, title, onSelect);
     if (sitesById.has(requestedOrg)) {
       document.querySelector(`#site-entries button[data-site-id="${requestedOrg}"]`)?.click();
     }
   } else {
     const organization = sitesById.get(requestedOrg);
-    stage.dataset.otViewer = scope;
+    stage.dataset.documentViewer = scope;
     stage.dataset.ready = '';
     stage.querySelector('.map-loader').hidden = true;
     stage.querySelector('#globe').hidden = true;

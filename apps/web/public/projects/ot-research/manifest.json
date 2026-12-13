@@ -1,9 +1,0 @@
-{
-  "schemaVersion": 1,
-  "id": "dd435653-e631-50ed-a31b-0c9b63d63520",
-  "repoType": "project",
-  "name": "OT Research Atlas",
-  "entrypoints": {
-    "project": "project.json"
-  }
-}

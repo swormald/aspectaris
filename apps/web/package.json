@@ -7,7 +7,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "validate:data": "node scripts/validate-sites.js",
-    "prebuild": "npm run validate:data"
+    "prebuild": "npm run validate:data && npm run sync:document-viewers",
+    "sync:document-viewers": "node scripts/sync-document-viewers.js",
+    "predev": "npm run sync:document-viewers"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",
