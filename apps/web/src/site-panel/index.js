@@ -12,7 +12,7 @@ export function bindDetailsDrawer() {
   return setPanelExpanded;
 }
 
-export function createEntryList(entries, label, onSelect) {
+export function createEntryList(entries, label, onSelect, searchable = false) {
   const list = document.querySelector('#site-entries');
   list.setAttribute('aria-label', label);
   const buttons = new Map();
@@ -33,12 +33,33 @@ export function createEntryList(entries, label, onSelect) {
     list.append(row);
   }
   list.parentElement.hidden = !entries.length;
+  let search;
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    for (const button of buttons.values()) {
+      button.parentElement.hidden = !button.textContent.toLowerCase().includes(query);
+    }
+  }
+  if (searchable) {
+    search = document.createElement('input');
+    search.type = 'search';
+    search.className = 'site-entry-search';
+    search.placeholder = 'Find a structure';
+    search.setAttribute('aria-label', 'Find a structure');
+    search.addEventListener('input', filter);
+    list.parentElement.before(search);
+  }
+
   let selected;
   return id => {
     selected?.setAttribute('aria-pressed', 'false');
     selected = buttons.get(id);
     if (!selected) return;
     selected.setAttribute('aria-pressed', 'true');
+    if (search && selected.parentElement.hidden) {
+      search.value = '';
+      filter();
+    }
 
     const viewport = list.getBoundingClientRect();
     const row = selected.getBoundingClientRect();

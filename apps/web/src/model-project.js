@@ -14,7 +14,8 @@ export async function loadModelParts({ entry, url }) {
   if (!Array.isArray(parts) || !parts.length) throw new Error('The model has no indexed parts.');
   for (const part of parts) {
     if (!part || !uuid.test(part.id) || typeof part.label !== 'string' || !part.label.trim()
-      || typeof part.node !== 'string' || !part.node.trim() || nodes.has(part.node) || ids.has(part.id)) {
+      || typeof part.node !== 'string' || !part.node.trim() || nodes.has(part.node) || ids.has(part.id)
+      || (part.pickThrough !== undefined && typeof part.pickThrough !== 'boolean')) {
       throw new Error('Invalid or duplicate model part.');
     }
     nodes.add(part.node);
@@ -115,6 +116,7 @@ export async function showModel({ parts, modelUrl, stats = new Map(), attributio
     parts.map(part => ({ id: part.id, name: part.label })),
     stats.size ? 'Model part records' : 'Model structures',
     id => select(id, true),
+    parts.length > 30,
   );
   const byId = new Map(parts.map(part => [part.id, part]));
   const toolbar = document.createElement('div');
@@ -130,7 +132,7 @@ export async function showModel({ parts, modelUrl, stats = new Map(), attributio
   function select(id, expand) {
     if (expand) setPanelExpanded(true);
     selectEntry(id);
-    renderer.select(id);
+    renderer.select(id, { center: expand });
     heading.textContent = byId.get(id).label;
     onPartSelect?.(id, projectSources?.get(id));
     const list = document.createElement('dl');

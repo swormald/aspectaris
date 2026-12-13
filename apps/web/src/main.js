@@ -92,7 +92,7 @@ async function openProject(url, entry) {
   if (config.renderer === 'glb-parts-v1') {
     const { loadModelProject, showModel } = await import('./model-project.js');
     return showModel(await loadModelProject(config, configUrl, {
-      id: modelLock.viewer.id, revisions: [modelLock.viewer.revision, modelLock.liveViewerRevision],
+      id: modelLock.viewer.id, revisions: [modelLock.viewer.revision, modelLock.liveViewerRevision, modelLock.rendererRevision],
     }), title, onPartSelect);
   }
   if (config.renderer && config.renderer !== 'globe-v1') throw new Error(`Unsupported project renderer: ${config.renderer}`);

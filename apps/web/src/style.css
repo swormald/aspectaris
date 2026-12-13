@@ -312,6 +312,16 @@ dd { margin: 0.2rem 0 0; max-inline-size: 36ch; }
 .website-preview-arrow { align-self: center; }
 .site-entries-frame, .site-card { margin-inline: calc(-1 * var(--gutter)); }
 
+.site-entry-search {
+  width: 100%;
+  flex-shrink: 0;
+  padding: .35rem var(--space-1);
+  border: 1px solid var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
 .site-entries-frame {
   position: relative;
   display: flex;
@@ -415,7 +425,7 @@ dd { margin: 0.2rem 0 0; max-inline-size: 36ch; }
 
   .site-panel[data-expanded] { height: 50dvh; }
 
-  .site-panel:not([data-expanded]) :is(.site-entries-frame, #site-details, .project-links) { display: none; }
+  .site-panel:not([data-expanded]) :is(.site-entry-search, .site-entries-frame, #site-details, .project-links) { display: none; }
   .site-panel:not([data-expanded]) .site-card { max-height: none; margin-block-start: 0; }
 
   .site-heading { min-height: 2rem; padding-right: 1.75rem; }
