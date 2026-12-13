@@ -11,9 +11,10 @@
     "aspectaris-project-longevity-map": "d4b2ce84d8c380d60b66845f8c5f96eb9bbfec78"
   },
   "live": {
-    "project": "https://raw.githubusercontent.com/swormald/aspectaris-project-longevity-map/a96d3ecc444f87ef7c583013b03f7579a3bd61eb/docs/manifest.json",
-    "viewerRevision": "abfe0aac9121b6f13979ac9c915c9f65ec4c5ccb",
-    "earth": "https://raw.githubusercontent.com/swormald/aspectaris-3d-earth/3939befef01a9b4f21d196e6bc9374d15e0b1a72/docs/manifest.json",
-    "demoShard": "https://raw.githubusercontent.com/swormald/aspectaris-db-longevity-research-sites/fc736fe54f54ec0d31514667b0220626d1b566d6/docs/manifest.json"
+    "project": "https://raw.githubusercontent.com/swormald/aspectaris-project-longevity-map/7dad455fda20f322f2fe7fb7d212d2d37f7cb63f/manifest.json",
+    "viewerRevision": "16727e0920918752e2783a6d7e64a0aa5f231828",
+    "earth": "https://raw.githubusercontent.com/swormald/aspectaris-3d-earth/34edc0b80eae1e26251745836d353edc61c72f21/manifest.json",
+    "demoShard": "https://raw.githubusercontent.com/swormald/aspectaris-db-longevity-research-sites/cf48c9e9a9dec9abac7dfb722c2bc06499037475/manifest.json",
+    "previousViewerRevision": "abfe0aac9121b6f13979ac9c915c9f65ec4c5ccb"
   }
 }

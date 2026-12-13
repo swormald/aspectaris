@@ -48,7 +48,7 @@ export async function loadPartStats(sources) {
 }
 
 export async function loadModelProject(config, url, supportedViewer) {
-  if (config.viewer?.id !== supportedViewer.id || config.viewer.revision !== supportedViewer.revision) {
+  if (config.viewer?.id !== supportedViewer.id || !supportedViewer.revisions.includes(config.viewer.revision)) {
     throw new Error('This model viewer revision is not registered.');
   }
   if (!Array.isArray(config.shards) || !config.shards.length) throw new Error('Missing model stats shard.');

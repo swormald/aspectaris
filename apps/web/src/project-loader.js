@@ -90,7 +90,12 @@ export async function loadSites(shards) {
       webUrl(site.website);
       requireValid(!sitesById.has(site.id), `Duplicate site UUID: ${site.id}`);
       sitesById.set(site.id, site);
-      shardsBySite.set(site.id, shards[index]);
+      const shard = shards[index];
+      if (!shard.entry.entrypoints.recordIndex) {
+        requireValid(typeof site.institutionName === 'string' && site.institutionName.trim(),
+          `Missing institution name for site ${site.id}`);
+      }
+      shardsBySite.set(site.id, shard);
     }
   }
   requireValid(sitesById.size, 'Project has no sites');
@@ -99,6 +104,7 @@ export async function loadSites(shards) {
   async function lookupInstitution(siteId) {
     const site = sitesById.get(siteId);
     if (!site) return;
+    if (site.institutionName) return { id: site.institutionId, name: site.institutionName };
     const shard = shardsBySite.get(siteId);
     if (!indexes.has(shard)) {
       const index = readJson(webUrl(shard.entry.entrypoints.recordIndex, shard.url));

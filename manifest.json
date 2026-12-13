@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "bc7fb855-6835-5d46-aa23-cb7f28df7a24",
+  "repoType": "app",
+  "entrypoints": {
+    "home": "index.html"
+  }
+}

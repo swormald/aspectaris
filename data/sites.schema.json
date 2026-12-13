@@ -60,6 +60,9 @@
         "type": "string",
         "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
       },
+      "institutionName": {
+        "$ref": "#/definitions/text"
+      },
       "institutionId": {
         "$ref": "#/definitions/uuid"
       }

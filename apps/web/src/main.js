@@ -10,7 +10,7 @@ const page = new URL(window.location.href);
 const status = document.querySelector('#map-status');
 const dialog = document.querySelector('#repo-dialog');
 const repoInput = document.querySelector('#repo-url');
-const viewer = { id: lock.viewer.id, revisions: [lock.viewer.revision, lock.live.viewerRevision] };
+const viewer = { id: lock.viewer.id, revisions: [lock.viewer.revision, lock.live.previousViewerRevision, lock.live.viewerRevision] };
 const modelDemo = new URL(import.meta.env.PROD ? modelLock.liveProject : `./model-demo/${modelLock.project}/manifest.json`, page);
 const demoLink = new URL(page.pathname, page);
 demoLink.searchParams.set('repo', modelDemo.href);
@@ -65,7 +65,9 @@ async function openProject(url, entry) {
   const config = await readJson(configUrl);
   if (config.renderer === 'glb-parts-v1') {
     const { loadModelProject, showModel } = await import('./model-project.js');
-    return showModel(await loadModelProject(config, configUrl, modelLock.viewer), project.name || '3D model');
+    return showModel(await loadModelProject(config, configUrl, {
+      id: modelLock.viewer.id, revisions: [modelLock.viewer.revision, modelLock.liveViewerRevision],
+    }), project.name || '3D model');
   }
   if (config.renderer) throw new Error(`Unsupported project renderer: ${config.renderer}`);
   showGlobe(await loadProject(configUrl, viewer, config));
@@ -91,6 +93,11 @@ async function start() {
       await openProject(url, entry);
       break;
     case 'db-shard': {
+      if (entry.provides?.includes('aspectaris.publications.v1')) {
+        const { showPublications } = await import('./publications.js');
+        await showPublications({ entry, url }, title);
+        break;
+      }
       if (entry.provides?.includes('aspectaris.part-stats.v1')) {
         const { loadPartStats, showPartStats } = await import('./model-project.js');
         showPartStats(await loadPartStats([{ entry, url }]), title);

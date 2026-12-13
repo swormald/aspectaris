@@ -14,9 +14,9 @@ institution shard, the Earth geometry, and the viewer by UUID and commit.
 | Repo | Owns | Minimal site |
 |---|---|---|
 | This repo | App shell, project loader, sidebar | Vite build in `apps/web/dist` |
-| `../aspectaris-project-longevity-map` | Project and dependency pins | `docs/index.html` |
-| `../aspectaris-db-longevity-research-sites` | Institution and site records | `docs/index.html` |
-| `../aspectaris-3d-earth` | Earth geometry and attribution | `docs/index.html` |
+| `../aspectaris-project-longevity-map` | Project and dependency pins | `site/index.html` |
+| `../aspectaris-db-longevity-research-sites` | Institution and site records | `site/index.html` |
+| `../aspectaris-3d-earth` | Earth geometry and attribution | `site/index.html` |
 | `../aspectaris-viewer-3d-globe` | Renderer and standalone demo | Vite build in `dist` |
 
 ## Develop and publish
@@ -48,7 +48,7 @@ Older project links can still use the staged release under
 [Aspectaris GitHub template](https://github.com/swormald/aspectaris-template).
 
 Each site retains its old ID as `legacyId` and points to its institution via
-`institutionId`. Edit shard records in the shard repo. Recognized chains
+`institutionId`. Edit the snapshot in the shard repo. Recognized chains
 share an institution UUID; other records initially have their own
 institution entry pending curation.
 
@@ -93,3 +93,7 @@ target, and resolves asset paths from the target manifest. A project can
 continue to pin a concrete manifest directly.
 
 [Heart model redirect](https://swormald.github.io/aspectaris-3d-human-body/heart/latest.json)
+
+## Publications
+
+Open the [publication catalog](https://swormald.github.io/aspectaris-db-publications/) or paste its repo URL into the launcher to search citations and open available PDFs.
