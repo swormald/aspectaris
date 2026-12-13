@@ -311,6 +311,7 @@ dd { margin: 0.2rem 0 0; max-inline-size: 36ch; }
   overscroll-behavior: contain;
   margin-block: 0;
   padding: .25rem;
+  border-block: 1px solid #FFF;
   background: var(--paper);
   list-style: none;
 }
