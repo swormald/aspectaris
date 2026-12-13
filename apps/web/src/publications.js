@@ -8,8 +8,8 @@ export async function showPublications({ entry, url }, title) {
   const records = (await response.text()).split(/\r?\n/).filter(line => line.trim()).map(line => JSON.parse(line));
   const ids = new Set();
   for (const record of records) {
-    if (![record?.id, record?.title, record?.author_citation, record?.record_url].every(value => typeof value === 'string' && value.trim())
-        || ids.has(record.id)) throw new Error('Invalid or duplicate publication record.');
+    if (![record?.id, record?.title, record?.record_url].every(value => typeof value === 'string' && value.trim())
+        || typeof record.author_citation !== 'string' || ids.has(record.id)) throw new Error('Invalid or duplicate publication record.');
     ids.add(record.id);
     webUrl(record.record_url);
     if (record.pdf_asset) webUrl(record.pdf_asset.path, snapshot);
