@@ -48,7 +48,7 @@ async function warmProject(ref, signal, budget) {
   if (head.ok && size > 0 && size <= budget.remaining) await read(asset, size);
 }
 
-export function createProjectTransitions(stage, appLink) {
+export function createProjectTransitions(stage, appLink, { continuousZoom = false } = {}) {
   const controls = {};
   const prompt = document.createElement('a');
   prompt.className = 'project-zoom-prompt';
@@ -99,7 +99,8 @@ export function createProjectTransitions(stage, appLink) {
     if (pending && now - pending.last < 3000) {
       const newGesture = now - pending.last >= 180;
       pending.last = now;
-      if (newGesture && now - pending.start >= 450) {
+      const elapsed = now - pending.start;
+      if ((newGesture && elapsed >= 450) || (continuousZoom && elapsed >= 850)) {
         navigating = true;
         window.location.assign(prompt.href);
       }

@@ -56,7 +56,7 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
     : sitesById.has(requestedOrg) && page.searchParams.get('scope') === 'research' ? 'research' : 'world';
   panel.dataset.documentScope = scope;
   const stage = document.querySelector('.map-stage');
-  const transitions = createProjectTransitions(stage, ref => ref.href);
+  const transitions = createProjectTransitions(stage, ref => ref.href, { continuousZoom: scope === 'world' });
   (scope === 'world' ? document.querySelector('#site-details') : stage).append(gallery);
 
   let galleryRequest;
@@ -170,7 +170,8 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
     scope === 'research' ? 'gallery' : 'paper',
   );
   if (scope === 'world') {
-    onSelect.setZoomReader = transitions.setZoomReader;
+    onSelect.setZoomReader = read => transitions.setZoomReader(direction => read(direction)
+      * (direction === 'down' ? 0.75 : 1));
     if (config.viewers.world?.id !== globe.id || !globe.revisions.includes(config.viewers.world.revision)) {
       throw new Error('Unsupported globe viewer revision.');
     }
