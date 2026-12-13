@@ -23,7 +23,6 @@
   </section>
   <main class="layout">
     <section class="map" aria-label="Interactive world globe">
-      <button type="button" id="open-repo">Open repo</button>
       <div class="map-stage">
         <div id="globe"></div>
         <div class="map-loader" role="status" aria-label="Loading globe">
@@ -36,9 +35,12 @@
       </div>
     </section>
     <aside class="site-panel" aria-label="Longevity sites">
-      <a class="repo-link" href="https://github.com/swormald/aspectaris" aria-label="Back to the GitHub repository">
-        <img src="/favicon.svg" width="22" height="22" alt="">
-      </a>
+      <div class="panel-header">
+        <a class="repo-link" href="https://github.com/swormald/aspectaris" aria-label="Back to the GitHub repository">
+          <img src="/favicon.svg" width="22" height="22" alt="">
+        </a>
+        <button type="button" id="open-repo">Open repo</button>
+      </div>
       <ul id="site-entries" class="site-entries" aria-label="Site records" hidden></ul>
       <div class="site-card">
         <div class="site-heading">
