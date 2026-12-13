@@ -62,6 +62,7 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
   let galleryRequest;
   let activeSite;
   let selectedPaper;
+  let openingPaper = false;
   let galleryVersion = 0;
 
   function scopeLink(name, organization, paper) {
@@ -75,6 +76,12 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
     }
     if (paper) href.searchParams.set('paper', paper);
     return { name, href };
+  }
+
+  function openPaperRecord(row) {
+    if (!row || openingPaper) return;
+    openingPaper = true;
+    window.location.assign(scopeLink(row.title, activeSite, row.id).href);
   }
 
   function updateNavigation() {
@@ -94,14 +101,16 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
     gallery.replaceChildren(heading);
     try {
       if (!uuid.test(id)) throw new Error('Invalid paper ID.');
+      const recordUrl = webUrl(id + '.json', records);
       const [paper, render] = await Promise.all([
-        readJson(webUrl(id + '.json', records)),
+        readJson(recordUrl),
         viewerModule,
       ]);
       if (paper.id !== id || !paper.organizations.some(org => org.id === activeSite)) {
         throw new Error('Paper is outside this organization.');
       }
-      render(gallery, { paper, organizations: sitesById });
+      const assetsBase = papers.entrypoints.snapshot ? webUrl(papers.entrypoints.snapshot, paperUrl) : paperUrl;
+      render(gallery, { paper, organizations: sitesById, recordUrl, assetsBase });
     } catch {
       heading.textContent = 'Could not load paper';
     }
@@ -140,7 +149,7 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
         tiles.append(element('p', 'No publications match this intervention.'));
         return;
       }
-      render(tiles, { rows: filtered, onSelect(row) {
+      render(tiles, { rows: filtered, onOpen: openPaperRecord, onSelect(row) {
         selectedPaper = row;
         updateNavigation();
         openPaper.href = scopeLink(row.title, id, row.id).href;
@@ -188,30 +197,34 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
     filters.append(sourceLink('Organization website', organization.website));
     intervention.hidden = scope === 'paper';
 
-    let zoom = 1;
-    function adjustZoom(delta) {
-      zoom = Math.min(2, Math.max(0.35, zoom * Math.exp(delta / 500)));
-      gallery.style.setProperty('--ot-scale', 1 / Math.sqrt(zoom));
-    }
-    transitions.setZoomReader(() => zoom);
-    stage.addEventListener('wheel', event => {
-      const zoomIn = event.deltaY < 0 && selectedPaper;
-      const zoomOut = event.deltaY > 0 && gallery.scrollTop + gallery.clientHeight >= gallery.scrollHeight - 1;
-      if (!zoomIn && !zoomOut && !event.ctrlKey) return;
-      event.preventDefault();
-      adjustZoom(event.deltaY);
-    }, { passive: false });
-    let lastGap;
-    function trackPinch(event) {
-      const [first, second] = event.touches;
-      const gap = event.touches.length === 2
-        ? Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY)
-        : undefined;
-      if (gap && lastGap) adjustZoom(500 * Math.log(lastGap / gap));
-      lastGap = gap;
-    }
-    for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) {
-      stage.addEventListener(type, trackPinch, { passive: true });
+    if (scope === 'research') {
+      stage.addEventListener('wheel', event => {
+        if (!event.metaKey || event.deltaY <= 0 || event.defaultPrevented) return;
+        event.preventDefault();
+        openPaperRecord(selectedPaper);
+      }, { passive: false });
+    } else {
+      let zoom = 1;
+      const adjustZoom = delta => { zoom = Math.min(2, Math.max(0.35, zoom * Math.exp(delta / 500))); };
+      transitions.setZoomReader(() => zoom);
+      stage.addEventListener('wheel', event => {
+        const atBottom = gallery.scrollTop + gallery.clientHeight >= gallery.scrollHeight - 1;
+        if (!atBottom || event.deltaY <= 0) return;
+        event.preventDefault();
+        adjustZoom(event.deltaY);
+      }, { passive: false });
+      let lastGap;
+      function trackPinch(event) {
+        const [first, second] = event.touches;
+        const gap = event.touches.length === 2
+          ? Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY)
+          : undefined;
+        if (gap && lastGap) adjustZoom(500 * Math.log(lastGap / gap));
+        lastGap = gap;
+      }
+      for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) {
+        stage.addEventListener(type, trackPinch, { passive: true });
+      }
     }
     onSelect(requestedOrg);
   }
