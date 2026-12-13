@@ -379,6 +379,9 @@ dd { margin: 0.2rem 0 0; max-inline-size: 36ch; }
   padding: var(--space-1) var(--gutter);
 }
 
+.site-entries-frame[hidden] + .site-card { margin-block-start: auto; }
+.site-card:has(#site-name:empty) #site-details { visibility: hidden; }
+
 .site-card #site-name { font-size: clamp(1.1rem, 2vw, 1.75rem); }
 .site-card dl { gap: var(--space-1); margin: var(--space-1) 0; padding-top: var(--space-1); }
 .site-references { display: grid; gap: .25rem; font-size: var(--note-size); overflow-wrap: anywhere; }
