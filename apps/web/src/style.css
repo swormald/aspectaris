@@ -170,7 +170,8 @@ body {
   flex-shrink: 0;
   width: 2.75rem;
   height: 2.75rem;
-  margin: 0 0 var(--space-1);
+  margin: calc(var(--space-1) - var(--space-4)) 0 0;
+  margin-inline-start: calc(var(--space-1) - var(--gutter));
   border: 1px solid transparent;
   border-radius: .4rem;
 }
@@ -367,6 +368,8 @@ dd { margin: 0.2rem 0 0; max-inline-size: 36ch; }
     padding: var(--space-1) var(--gutter) max(var(--space-1), env(safe-area-inset-bottom));
     box-shadow: 0 -9px 20px -9px rgb(var(--shadow-ink) / 0.48);
   }
+
+  .repo-link { margin-block-start: -.375rem; }
 
   .site-panel[data-expanded] { height: 50dvh; }
 
