@@ -172,7 +172,7 @@ export function createProjectTransitions(stage, appLink) {
         for (const refs of [down, up]) {
           if (signal.aborted || budget.remaining <= 0) break;
           const [ref] = refs;
-          if (refs.length !== 1 || warmed.has(ref.url.href)) continue;
+          if (refs.length !== 1 || !ref.url || warmed.has(ref.url.href)) continue;
           try {
             await warmProject(ref, signal, budget);
             warmed.add(ref.url.href);

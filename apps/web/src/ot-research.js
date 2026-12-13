@@ -1,3 +1,4 @@
+import { createProjectTransitions } from './project-transitions.js';
 import { manifest, readJson, webUrl } from './project-loader.js';
 
 const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
@@ -53,44 +54,51 @@ export async function openOtResearch(config, base, page, showGlobe, earthScene) 
   const gallery = element('section', '', 'ot-gallery');
   gallery.setAttribute('aria-label', 'Research publications');
   document.querySelector('#site-details').append(gallery);
-  const dialog = element('dialog', '', 'ot-paper-dialog');
-  dialog.setAttribute('aria-labelledby', 'ot-paper-title');
-  const close = element('button', 'Close paper');
-  close.type = 'button';
-  close.onclick = () => dialog.close();
-  const detail = element('article');
-  dialog.append(close, detail);
-  document.body.append(dialog);
-
+  const requestedOrg = page.searchParams.get('organization');
+  const requestedPaper = page.searchParams.get('paper');
+  const scope = sitesById.has(requestedOrg) && requestedPaper ? 'paper'
+    : sitesById.has(requestedOrg) && page.searchParams.get('scope') === 'research' ? 'research' : 'world';
+  panel.dataset.otScope = scope;
+  const detail = element('article', '', 'ot-paper-detail');
+  const stage = document.querySelector('.map-stage');
+  const transitions = createProjectTransitions(stage, ref => ref.href);
   const galleries = new Map();
   let activeSite;
-  let activePaper;
+  let selectedPaper;
   let galleryVersion = 0;
 
-  function updateUrl(paperId) {
-    const url = new URL(window.location.href);
-    if (activeSite) url.searchParams.set('organization', activeSite);
-    if (paperId) url.searchParams.set('paper', paperId);
-    else url.searchParams.delete('paper');
-    history.replaceState(null, '', url);
+  function scopeLink(name, organization, paper) {
+    const href = new URL(page);
+    href.searchParams.delete('scope');
+    href.searchParams.delete('organization');
+    href.searchParams.delete('paper');
+    if (organization) {
+      href.searchParams.set('scope', 'research');
+      href.searchParams.set('organization', organization);
+    }
+    if (paper) href.searchParams.set('paper', paper);
+    return { name, href };
   }
 
-  dialog.addEventListener('close', () => {
-    activePaper = undefined;
-    updateUrl();
-  });
+  function updateNavigation() {
+    const organization = sitesById.get(activeSite);
+    if (!organization) return;
+    const research = scopeLink(organization.name + ' publications', activeSite);
+    const world = scopeLink('world map');
+    world.href.searchParams.set('organization', activeSite);
+    if (scope === 'world') transitions.update([], [research]);
+    if (scope === 'research') transitions.update([world], selectedPaper
+      ? [scopeLink(selectedPaper.title, activeSite, selectedPaper.id)] : []);
+    if (scope === 'paper') transitions.update([research], []);
+  }
 
   async function showPaper(id) {
     if (!uuid.test(id)) return;
-    activePaper = id;
-    updateUrl(id);
-    const heading = element('h2', 'Loading paper…');
-    heading.id = 'ot-paper-title';
+    const heading = element('h3', 'Loading paper…');
     detail.replaceChildren(heading);
-    if (!dialog.open) dialog.showModal();
+    gallery.replaceChildren(detail);
     try {
       const paper = await readJson(webUrl(id + '.json', records));
-      if (activePaper !== id) return;
       if (paper.id !== id) throw new Error('Unexpected paper ID.');
       heading.textContent = paper.title;
       detail.append(element('p', [paper.author, paper.year, paper.design].join(' · ')));
@@ -114,13 +122,25 @@ export async function openOtResearch(config, base, page, showGlobe, earthScene) 
       if (paper.pdf) links.append(sourceLink('Open PDF', paper.pdf));
       detail.append(links);
     } catch {
-      if (activePaper === id) heading.textContent = 'Could not load paper';
+      heading.textContent = 'Could not load paper';
     }
   }
 
   async function selectOrganization(id) {
     activeSite = id;
+    selectedPaper = undefined;
+    updateNavigation();
     const version = ++galleryVersion;
+    if (scope === 'world') {
+      const link = element('a', 'Explore publications');
+      link.href = scopeLink(sitesById.get(id).name, id).href;
+      gallery.replaceChildren(link);
+      return;
+    }
+    if (scope === 'paper') {
+      showPaper(requestedPaper);
+      return;
+    }
     gallery.replaceChildren(element('h3', 'Publications'), element('p', 'Loading publications…'));
     try {
       if (!galleries.has(id)) {
@@ -140,36 +160,59 @@ export async function openOtResearch(config, base, page, showGlobe, earthScene) 
         const summary = element('span');
         summary.append(element('strong', row.title), element('small', [row.year, row.design].join(' · ')));
         card.append(thumbnail, summary);
-        card.onclick = () => showPaper(row.id);
+        card.setAttribute('aria-pressed', 'false');
+        card.onclick = () => {
+          list.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+          card.setAttribute('aria-pressed', 'true');
+          selectedPaper = row;
+          updateNavigation();
+          openPaper.href = scopeLink(row.title, id, row.id).href;
+          openPaper.hidden = false;
+        };
         const item = element('li');
         item.append(card);
         list.append(item);
       }
+      const openPaper = element('a', 'Open selected paper', 'ot-open-paper');
+      openPaper.hidden = true;
       gallery.replaceChildren(element('h3', 'Publications'),
-        filtered.length ? list : element('p', 'No publications for this intervention at this organization.'));
+        filtered.length ? list : element('p', 'No publications for this intervention at this organization.'), openPaper);
+      if (filtered.length === 1) list.querySelector('button').click();
     } catch {
       if (version === galleryVersion) gallery.replaceChildren(element('p', 'Could not load publications.'));
     }
   }
 
-  let initializing = true;
-  showGlobe({ ...earth, sites, sitesById, lookupInstitution: async () => undefined }, 'OT Research Atlas', id => {
+  function onSelect(id) {
+    if (id === activeSite || (scope !== 'world' && id !== requestedOrg)) return;
     selectOrganization(id);
-    if (!initializing) updateUrl();
-  });
-  initializing = false;
-  intervention.addEventListener('change', () => {
-    for (const button of document.querySelectorAll('#site-entries button[data-site-id]')) {
-      const site = sitesById.get(button.dataset.siteId);
-      button.parentElement.hidden = Boolean(intervention.value && !site.strategies.includes(intervention.value));
-    }
-    if (activeSite) selectOrganization(activeSite);
+  }
+  onSelect.setZoomReader = read => transitions.setZoomReader(direction => {
+    if (scope !== 'world' && direction === 'up') return read(direction) * earth.initialCamera.altitude / 0.025;
+    return read(direction);
   });
 
-  const requestedOrg = page.searchParams.get('organization');
-  if (sitesById.has(requestedOrg)) {
+  const visibleSites = scope === 'world' ? sites : [sitesById.get(requestedOrg)];
+  if (scope !== 'world') {
+    earth.initialCamera = { ...earth.initialCamera, lat: visibleSites[0].lat, lng: visibleSites[0].lng, altitude: 0.015 };
+  }
+  showGlobe({ ...earth, sites: visibleSites, sitesById, lookupInstitution: async () => undefined }, 'OT Research Atlas', onSelect);
+
+  intervention.addEventListener('change', () => {
+    const buttons = [...document.querySelectorAll('#site-entries button[data-site-id]')];
+    for (const button of buttons) {
+      const site = sitesById.get(button.dataset.siteId);
+      button.parentElement.hidden = scope === 'world' && Boolean(intervention.value && !site.strategies.includes(intervention.value));
+    }
+    const matching = buttons.filter(button => !button.parentElement.hidden);
+    if (scope === 'world' && !matching.some(button => button.dataset.siteId === activeSite)) {
+      matching[0]?.click();
+    } else if (scope !== 'paper' && activeSite) {
+      selectOrganization(activeSite);
+    }
+  });
+
+  if (scope !== 'world' || sitesById.has(requestedOrg)) {
     document.querySelector(`#site-entries button[data-site-id="${requestedOrg}"]`)?.click();
   }
-  const requestedPaper = page.searchParams.get('paper');
-  if (requestedPaper) showPaper(requestedPaper);
 }
