@@ -16,6 +16,8 @@ const modelDemo = new URL(import.meta.env.PROD ? modelLock.liveProject : `./mode
 const demoLink = new URL(page.pathname, page);
 demoLink.searchParams.set('repo', modelDemo.href);
 document.querySelector('#body-demo-link').href = demoLink.href;
+const otManifest = 'https://raw.githubusercontent.com/swormald/aspectaris-project-ot-research/main/manifest.json';
+document.querySelector('#ot-research-link').href = '?repo=' + encodeURIComponent(otManifest);
 document.querySelector('#project-demo-link').href =
   '?repo=https://github.com/swormald/aspectaris-project-demo';
 const initialCamera = { lat: 27, lng: -77, altitude: 1.75 };
@@ -123,9 +125,11 @@ async function start() {
 
   repoInput.value = input;
   const requested = repoManifestUrl(input, page);
-  if (requested.origin === page.origin && requested.pathname === new URL('./projects/ot-research/manifest.json', page).pathname) {
+  const legacyOt = new URL('./projects/ot-research/manifest.json', page);
+  if (requested.origin + requested.pathname === legacyOt.href
+    || requested.origin + requested.pathname === 'https://swormald.github.io/aspectaris-project-ot-research/manifest.json') {
     const canonical = new URL(page);
-    canonical.searchParams.set('repo', 'https://github.com/swormald/aspectaris-project-ot-research');
+    canonical.searchParams.set('repo', otManifest);
     window.location.replace(canonical);
     return;
   }

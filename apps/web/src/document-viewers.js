@@ -6,7 +6,8 @@ const modules = import.meta.glob('./generated-document-viewers/*/viewer.js');
 const exportsByRole = { gallery: 'renderPublicationGallery', paper: 'renderPublication' };
 
 export async function documentViewer(ref, base, format, role) {
-  const key = [role, role + '-previous'].find(name => {
+  const key = Object.keys(lock).find(name => {
+    if (name !== role && !name.startsWith(role + '-')) return false;
     const registered = lock[name];
     return registered && ref?.id === registered.id && ref.revision === registered.revision
       && ref.manifest === registered.manifest;

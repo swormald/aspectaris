@@ -134,8 +134,9 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
     const heading = element('h1', 'Publications');
     gallery.replaceChildren(heading, element('p', 'Loading publications…'));
     try {
+      const galleryUrl = webUrl(id + '.json', byOrganization);
       if (!galleryRequest) {
-        galleryRequest = readJson(webUrl(id + '.json', byOrganization));
+        galleryRequest = readJson(galleryUrl);
         galleryRequest.catch(() => { galleryRequest = undefined; });
       }
       const [rows, render] = await Promise.all([galleryRequest, viewerModule]);
@@ -149,7 +150,7 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
         tiles.append(element('p', 'No publications match this intervention.'));
         return;
       }
-      render(tiles, { rows: filtered, onOpen: openPaperRecord, onSelect(row) {
+      render(tiles, { rows: filtered, baseUrl: galleryUrl, onOpen: openPaperRecord, onSelect(row) {
         selectedPaper = row;
         updateNavigation();
         openPaper.href = scopeLink(row.title, id, row.id).href;
