@@ -51,20 +51,41 @@ export async function loadModelProject(config, url, supportedViewer) {
   if (config.viewer?.id !== supportedViewer.id || !supportedViewer.revisions.includes(config.viewer.revision)) {
     throw new Error('This model viewer revision is not registered.');
   }
-  if (!Array.isArray(config.shards) || !config.shards.length) throw new Error('Missing model stats shard.');
+  if (!Array.isArray(config.shards) || (!config.shards.length && config.schemaVersion !== 2)) {
+    throw new Error('Missing model stats shard.');
+  }
   const [object, viewer, ...shards] = await Promise.all([
     dependency(config.object, url, 'object-3d'),
     dependency(config.viewer, url, 'viewer-3d'),
     ...config.shards.map(ref => dependency(ref, url, 'db-shard')),
   ]);
   if (!viewer.entry.accepts?.includes(statsType)) throw new Error('The viewer does not accept part stats.');
-  const [geometry, stats] = await Promise.all([loadModelParts(object), loadPartStats(shards)]);
+  const [geometry, ...datasets] = await Promise.all([
+    loadModelParts(object),
+    ...shards.map(shard => loadPartStats([shard])),
+  ]);
   const ids = new Set(geometry.parts.map(part => part.id));
-  for (const id of stats.keys()) if (!ids.has(id)) throw new Error(`Stats refer to an unknown model part: ${id}`);
-  return { ...geometry, stats };
+  const stats = new Map();
+  const projectSources = new Map();
+  for (const [index, dataset] of datasets.entries()) {
+    for (const [id, record] of dataset) {
+      if (!ids.has(id)) {
+        if (config.schemaVersion !== 2) throw new Error(`Stats refer to an unknown model part: ${id}`);
+        continue;
+      }
+      const shard = config.shardKeys?.[index];
+      if (shard) {
+        if (!projectSources.has(id)) projectSources.set(id, []);
+        projectSources.get(id).push({ shard, recordId: record.id || record.partId });
+      }
+      const prior = stats.get(id);
+      stats.set(id, prior ? { ...prior, metrics: [...prior.metrics, ...record.metrics] } : record);
+    }
+  }
+  return { ...geometry, stats, projectSources };
 }
 
-export async function showModel({ parts, modelUrl, stats = new Map(), attribution }, title) {
+export async function showModel({ parts, modelUrl, stats = new Map(), attribution, projectSources }, title, onPartSelect) {
   const container = document.querySelector('#globe');
   const stage = container.parentElement;
   stage.dataset.model = '';
@@ -109,6 +130,7 @@ export async function showModel({ parts, modelUrl, stats = new Map(), attributio
     picker.value = id;
     renderer.select(id);
     heading.textContent = byId.get(id).label;
+    onPartSelect?.(id, projectSources?.get(id));
     if (expand) setPanelExpanded(true);
     const list = document.createElement('dl');
     for (const metric of stats.get(id)?.metrics || []) {

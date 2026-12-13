@@ -3,6 +3,7 @@ import modelLock from '../model-lock.json';
 import { loadEarth, loadProject, loadSites, manifest, readJson, resolveRepoManifest, webUrl } from './project-loader.js';
 import { repoManifestUrl, showRepo, showTable } from './repo-browser.js';
 import { mountGlobe } from './viewer/viewer.js';
+import { addProjectNavigation, openCollection, selectProjectModel } from './project-graph.js';
 import { createSitePanel } from './site-panel/index.js';
 import './style.css';
 
@@ -15,6 +16,8 @@ const modelDemo = new URL(import.meta.env.PROD ? modelLock.liveProject : `./mode
 const demoLink = new URL(page.pathname, page);
 demoLink.searchParams.set('repo', modelDemo.href);
 document.querySelector('#body-demo-link').href = demoLink.href;
+document.querySelector('#project-demo-link').href =
+  '?repo=https://github.com/swormald/aspectaris-project-demo';
 const initialCamera = { lat: 27, lng: -77, altitude: 1.75 };
 
 document.querySelector('#open-repo').addEventListener('click', () => dialog.showModal());
@@ -31,21 +34,25 @@ function showStatus(message) {
   status.hidden = false;
 }
 
-function showGlobe({ sites, sitesById, lookupInstitution, ...scene }, title) {
+function showGlobe({ sites, sitesById, lookupInstitution, projectSources, ...scene }, title, onSelect) {
+  function updateSelection(site, expand) {
+    showSite(site, expand);
+    onSelect?.(site.id, projectSources?.(site.id));
+  }
   const focusSite = mountGlobe({
     container: document.querySelector('#globe'),
     sites,
     ...scene,
     showStatus,
-    onSiteSelect: id => showSite?.(sitesById.get(id), true),
+    onSiteSelect: id => updateSelection(sitesById.get(id), true),
   });
   let showSite;
   if (sites.length) {
     showSite = createSitePanel(sites, site => {
-      showSite(site, true);
+      updateSelection(site, true);
       focusSite(site.id);
     }, lookupInstitution);
-    showSite(sites[0], false);
+    updateSelection(sites[0], false);
   } else {
     document.querySelector('#site-picker').hidden = true;
     document.querySelector('.panel-toggle').hidden = true;
@@ -61,16 +68,37 @@ async function earthScene(url) {
 
 async function openProject(url, entry) {
   const project = entry || await manifest(url, 'project');
+  const expectedId = page.searchParams.get('projectId');
+  if (expectedId && project.id !== expectedId) throw new Error('Unexpected project UUID.');
+  const title = project.name || 'Aspectaris project';
   const configUrl = webUrl(project.entrypoints.project, url);
   const config = await readJson(configUrl);
+  if (config.schemaVersion !== undefined && config.schemaVersion !== 2) {
+    throw new Error('Unsupported project configuration version.');
+  }
+  if (config.schemaVersion === 2 && config.kind === 'collection') {
+    openCollection(config, title, configUrl, page);
+    return;
+  }
+  let onPartSelect;
+  if (config.schemaVersion === 2) {
+    if (config.kind !== 'scene') throw new Error('Unsupported project kind.');
+    if (!['glb-parts-v1', 'globe-v1'].includes(config.renderer)) throw new Error('Unsupported project renderer.');
+    const model = selectProjectModel(config, page.searchParams.get('model'));
+    config.object = model.active;
+    config.earth = model.active;
+    config.shards = model.shards;
+    config.shardKeys = model.shardKeys;
+    onPartSelect = addProjectNavigation(config, model, configUrl, page);
+  }
   if (config.renderer === 'glb-parts-v1') {
     const { loadModelProject, showModel } = await import('./model-project.js');
     return showModel(await loadModelProject(config, configUrl, {
       id: modelLock.viewer.id, revisions: [modelLock.viewer.revision, modelLock.liveViewerRevision],
-    }), project.name || '3D model');
+    }), title, onPartSelect);
   }
-  if (config.renderer) throw new Error(`Unsupported project renderer: ${config.renderer}`);
-  showGlobe(await loadProject(configUrl, viewer, config));
+  if (config.renderer && config.renderer !== 'globe-v1') throw new Error(`Unsupported project renderer: ${config.renderer}`);
+  showGlobe(await loadProject(configUrl, viewer, config), title, onPartSelect);
 }
 
 async function start() {

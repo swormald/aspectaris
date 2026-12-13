@@ -66,7 +66,7 @@ export async function loadProject(url, supportedViewer, config) {
     dependency(config.viewer, url, 'viewer-3d'),
     ...config.shards.map(ref => dependency(ref, url, 'db-shard')),
   ]);
-  return { ...await loadSites(shards), ...await loadEarth(earth), initialCamera };
+  return { ...await loadSites(shards, config.shardKeys), ...await loadEarth(earth), initialCamera };
 }
 
 export async function loadEarth({ entry, url }) {
@@ -75,7 +75,7 @@ export async function loadEarth({ entry, url }) {
   return { world, regionsUrl: webUrl(entry.entrypoints.regions, url).href };
 }
 
-export async function loadSites(shards) {
+export async function loadSites(shards, keys = []) {
   const snapshots = await Promise.all(shards.map(({ entry, url }) => readJson(webUrl(entry.entrypoints.snapshot, url))));
   const sitesById = new Map();
   const shardsBySite = new Map();
@@ -95,7 +95,7 @@ export async function loadSites(shards) {
         requireValid(typeof site.institutionName === 'string' && site.institutionName.trim(),
           `Missing institution name for site ${site.id}`);
       }
-      shardsBySite.set(site.id, shard);
+      shardsBySite.set(site.id, { shard, key: keys[index] });
     }
   }
   requireValid(sitesById.size, 'Project has no sites');
@@ -105,7 +105,7 @@ export async function loadSites(shards) {
     const site = sitesById.get(siteId);
     if (!site) return;
     if (site.institutionName) return { id: site.institutionId, name: site.institutionName };
-    const shard = shardsBySite.get(siteId);
+    const { shard } = shardsBySite.get(siteId);
     if (!indexes.has(shard)) {
       const index = readJson(webUrl(shard.entry.entrypoints.recordIndex, shard.url));
       indexes.set(shard, index);
@@ -122,6 +122,10 @@ export async function loadSites(shards) {
 
   return {
     lookupInstitution,
+    projectSources(siteId) {
+      const key = shardsBySite.get(siteId)?.key;
+      return key ? [{ shard: key, recordId: siteId }] : [];
+    },
     sites: [...sitesById.values()],
     sitesById,
   };

@@ -47,10 +47,31 @@ aspectaris-project-body-demo/
 └── .github/workflows/deploy-pages.yml
 ```
 
-`entrypoints.project` points to `project/project.json`. The project pins
-the model or Earth data, database shards, and viewer. Each dependency
-reference includes `id`, `repoType`, `revision`, and `manifest`.
+`entrypoints.project` points to `project/project.json`. In the current
+configuration format, `schemaVersion: 2` distinguishes the project
+configuration from the repo manifest. A scene declares:
+
+- `kind: "scene"`, `renderer`, and a pinned `viewer`.
+- A named `models` object and `defaultModel`. Only the selected model loads.
+- A named `shards` object. A shard can declare `models` to restrict it to
+  specific model keys. The viewer joins records to selections by ID.
+- Optional `subprojects`, `parents`, and `projectLinks`. A link can have
+  `from: { model, partId }` or `from: { shard, recordId }` to appear for
+  a matching selection. Model and shard keys are local to the project.
+
+A collection uses `kind: "collection"` and lists `projects` and
+`subprojects` for navigation. The app loads a linked project when a user
+opens it. It does not traverse the graph while loading a scene.
+
+Pinned dependencies carry `id`, `repoType`, `revision`, and `manifest`.
+A navigation link includes `name` and may use an unpinned manifest URL
+when it should follow the current release. This is useful for parent links
+where the parent already pins the child. Older project configurations
+with a single object and a shard array still open.
+
+[Demo collection](https://swormald.github.io/aspectaris-project-demo/project/project.json) ·
 [Body configuration](https://swormald.github.io/aspectaris-project-body-demo/project/project.json) ·
+[Heart configuration](https://swormald.github.io/aspectaris-project-heart/project/project.json) ·
 [Longevity configuration](https://swormald.github.io/aspectaris-project-longevity-map/project/project.json)
 
 ## Database shard
