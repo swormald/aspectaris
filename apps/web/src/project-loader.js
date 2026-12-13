@@ -61,12 +61,12 @@ export async function loadProject(url, supportedViewer, config) {
   requireValid(initialCamera && [initialCamera.lat, initialCamera.lng, initialCamera.altitude].every(Number.isFinite),
     'Invalid initial camera');
 
-  const [earth, , ...shards] = await Promise.all([
+  const [earth, viewerSource, ...shards] = await Promise.all([
     dependency(config.earth, url, 'object-3d'),
     dependency(config.viewer, url, 'viewer-3d'),
     ...config.shards.map(ref => dependency(ref, url, 'db-shard')),
   ]);
-  return { ...await loadSites(shards, config.shardKeys), ...await loadEarth(earth), initialCamera };
+  return { ...await loadSites(shards, config.shardKeys), ...await loadEarth(earth), initialCamera, viewerSource };
 }
 
 export async function loadEarth({ entry, url }) {

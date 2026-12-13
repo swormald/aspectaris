@@ -5,6 +5,7 @@ import { repoManifestUrl, showRepo, showTable } from './repo-browser.js';
 import { mountGlobe } from './viewer/viewer.js';
 import { addProjectNavigation, openCollection, readProjectScene } from './project-graph.js';
 import { createSitePanel } from './site-panel/index.js';
+import { showViewerHeader } from './viewer-header.js';
 import './style.css';
 
 const page = new URL(window.location.href);
@@ -85,7 +86,7 @@ async function openProject(url, entry) {
       import('./document-project.js'),
       import('./document-viewers.js'),
     ]);
-    return openDocumentProject(config, configUrl, page, { title, showGlobe, globe: viewer, documentViewer });
+    return openDocumentProject(config, configUrl, page, { title, projectUrl: url, showGlobe, globe: viewer, documentViewer });
   }
   if (config.schemaVersion === 2 && config.kind === 'collection') {
     openCollection(config, title, configUrl, page);
@@ -103,14 +104,18 @@ async function openProject(url, entry) {
   }
   if (config.renderer === 'glb-parts-v1') {
     const { loadModelProject, showModel } = await import('./model-project.js');
-    return showModel(await loadModelProject(config, configUrl, {
+    const { viewerSource, ...scene } = await loadModelProject(config, configUrl, {
       id: modelLock.viewer.id,
       revisions: [modelLock.viewer.revision, modelLock.liveViewerRevision,
         modelLock.previousRendererRevision, modelLock.rendererRevision],
-    }), title, onPartSelect);
+    });
+    showViewerHeader({ projectTitle: title, projectUrl: url, viewer: viewerSource });
+    return showModel(scene, title, onPartSelect);
   }
   if (config.renderer && config.renderer !== 'globe-v1') throw new Error(`Unsupported project renderer: ${config.renderer}`);
-  showGlobe(await loadProject(configUrl, viewer, config), title, onPartSelect);
+  const { viewerSource, ...scene } = await loadProject(configUrl, viewer, config);
+  showViewerHeader({ projectTitle: title, projectUrl: url, viewer: viewerSource });
+  showGlobe(scene, title, onPartSelect);
 }
 
 async function start() {

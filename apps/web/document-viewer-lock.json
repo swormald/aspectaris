@@ -2,14 +2,14 @@
   "gallery": {
     "id": "8d0786e4-7850-48a2-ba80-1050298f9444",
     "repoType": "viewer-document",
-    "revision": "a9c51216a77a5de43ec54dd11ff73bfa83af5f7b",
-    "manifest": "https://raw.githubusercontent.com/swormald/aspectaris-viewer-pdf-db/a9c51216a77a5de43ec54dd11ff73bfa83af5f7b/manifest.json"
+    "revision": "b2fe3a1f2d3e12fe81150cf04becfbd301c81774",
+    "manifest": "https://raw.githubusercontent.com/swormald/aspectaris-viewer-pdf-db/b2fe3a1f2d3e12fe81150cf04becfbd301c81774/manifest.json"
   },
   "paper": {
     "id": "bb4745cb-302f-5127-82ed-64536db6eb02",
     "repoType": "viewer-document",
-    "revision": "fa18d2395c3acea7f0e63ab47b5a6bff22bd43db",
-    "manifest": "https://raw.githubusercontent.com/swormald/aspectaris-viewer-pdf/fa18d2395c3acea7f0e63ab47b5a6bff22bd43db/manifest.json"
+    "revision": "e5a86576d2557d2af19e84ce5722f48f5e1432b2",
+    "manifest": "https://raw.githubusercontent.com/swormald/aspectaris-viewer-pdf/e5a86576d2557d2af19e84ce5722f48f5e1432b2/manifest.json"
   },
   "gallery-previous": {
     "id": "8d0786e4-7850-48a2-ba80-1050298f9444",
@@ -46,5 +46,17 @@
     "repoType": "viewer-document",
     "revision": "c6b4230f665ae149e01d4933542e5cf61e1a8049",
     "manifest": "https://raw.githubusercontent.com/swormald/aspectaris-viewer-pdf/c6b4230f665ae149e01d4933542e5cf61e1a8049/manifest.json"
+  },
+  "gallery-cover": {
+    "id": "8d0786e4-7850-48a2-ba80-1050298f9444",
+    "repoType": "viewer-document",
+    "revision": "a9c51216a77a5de43ec54dd11ff73bfa83af5f7b",
+    "manifest": "https://raw.githubusercontent.com/swormald/aspectaris-viewer-pdf-db/a9c51216a77a5de43ec54dd11ff73bfa83af5f7b/manifest.json"
+  },
+  "paper-split": {
+    "id": "bb4745cb-302f-5127-82ed-64536db6eb02",
+    "repoType": "viewer-document",
+    "revision": "fa18d2395c3acea7f0e63ab47b5a6bff22bd43db",
+    "manifest": "https://raw.githubusercontent.com/swormald/aspectaris-viewer-pdf/fa18d2395c3acea7f0e63ab47b5a6bff22bd43db/manifest.json"
   }
 }

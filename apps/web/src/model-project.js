@@ -83,7 +83,7 @@ export async function loadModelProject(config, url, supportedViewer) {
       stats.set(id, prior ? { ...prior, metrics: [...prior.metrics, ...record.metrics] } : record);
     }
   }
-  return { ...geometry, stats, projectSources };
+  return { ...geometry, stats, projectSources, viewerSource: viewer };
 }
 
 export async function showModel({ parts, modelUrl, stats = new Map(), attribution, projectSources }, title, onPartSelect) {

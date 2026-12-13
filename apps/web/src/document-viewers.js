@@ -13,9 +13,9 @@ export async function documentViewer(ref, base, format, role) {
       && ref.manifest === registered.manifest;
   });
   if (!key) throw new Error('This document viewer revision is not registered.');
-  const { entry } = await dependency(ref, base, 'viewer-document');
-  if (!entry.accepts?.includes(format)) throw new Error('This document viewer does not accept the paper database format.');
+  const viewer = await dependency(ref, base, 'viewer-document');
+  if (!viewer.entry.accepts?.includes(format)) throw new Error('This document viewer does not accept the paper database format.');
   const root = './generated-document-viewers/' + key;
   const [module] = await Promise.all([modules[root + '/viewer.js'](), styles[root + '/style.css']()]);
-  return module[exportsByRole[role]];
+  return { render: module[exportsByRole[role]], viewer };
 }

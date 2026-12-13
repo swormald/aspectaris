@@ -596,8 +596,6 @@ body > #open-repo {
 .document-filters p { margin: 0; font-size: var(--note-size); }
 .document-filters select { width: 100%; min-width: 0; padding: .35rem; font: inherit; color: #3D523D; background: var(--paper); }
 .document-content { margin-top: 1rem; }
-.document-open-record { margin-top: .5rem; }
-.document-open-record:not([hidden]) { display: inline-block; }
 
 .site-panel[data-document-scope="research"] .site-card { max-height: 72%; }
 .site-panel[data-document-scope="paper"] .site-card { display: none; }
@@ -622,9 +620,6 @@ body > #open-repo {
 .document-paper-information .publication-detail__facts { grid-template-columns: 1fr; gap: .18rem; }
 .document-paper-information .publication-detail__facts dd + dt { margin-top: .35rem; }
 
-.document-return { margin-inline-start: auto; }
-.document-return .project-step { position: relative; inset: auto; }
-.document-return .project-step summary { width: 2rem; height: 2rem; }
 
 @media (max-width: 720px) {
   .site-panel[data-document-scope="paper"] { max-height: 38dvh; }
@@ -653,4 +648,69 @@ body > #open-repo {
 .map-stage[data-document-viewer="paper"] .document-content:has(> .publication-detail__preview--fill) {
   overflow: hidden;
   padding: 0;
+}
+
+.viewer-identity {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  min-width: 0;
+  margin-right: auto;
+}
+
+.viewer-name {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.viewer-brand-link {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--paper);
+  border-radius: .2rem;
+}
+
+.viewer-project-menu {
+  position: relative;
+  min-width: 0;
+  flex-basis: 46%;
+  font-size: var(--note-size);
+}
+
+.viewer-project-menu summary {
+  cursor: pointer;
+  padding: .3rem .4rem;
+  border: 1px solid currentColor;
+  overflow-wrap: anywhere;
+}
+
+.viewer-project-actions {
+  position: absolute;
+  z-index: 3;
+  inset-inline-end: 0;
+  display: grid;
+  width: max-content;
+  max-width: 12rem;
+  gap: .55rem;
+  padding: .6rem;
+  background: #3D523D;
+  border: 1px solid var(--paper);
+}
+
+.viewer-project-menu:not([open]) .viewer-project-actions { display: none; }
+.viewer-project-menu .viewer-project-actions #open-repo { text-align: left; }
+
+.document-level-controls { display: flex; gap: .5rem; }
+.document-level-controls .project-step { position: relative; inset: auto; }
+.document-level-controls .project-step summary { width: 2rem; height: 2rem; }
+.document-filters [role="status"]:empty { display: none; }
+
+.map-stage[data-document-viewer="research"] .document-content {
+  padding: clamp(.75rem, 2vw, 1.5rem);
 }

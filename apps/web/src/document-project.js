@@ -1,3 +1,4 @@
+import { showViewerHeader } from './viewer-header.js';
 import { createProjectTransitions } from './project-transitions.js';
 import { dependency, loadEarth, readJson, webUrl } from './project-loader.js';
 
@@ -18,7 +19,7 @@ function sourceLink(label, url) {
   return link;
 }
 
-export async function openDocumentProject(config, base, page, { title, showGlobe, globe, documentViewer }) {
+export async function openDocumentProject(config, base, page, { title, projectUrl, showGlobe, globe, documentViewer }) {
   const [{ entry: org, url: orgUrl }, { entry: papers, url: paperUrl }] = await Promise.all([
     dependency(config.shards.organizations, base, 'db-shard'),
     dependency(config.shards.publications, base, 'db-shard'),
@@ -38,7 +39,6 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
   panel.setAttribute('aria-label', 'Research organizations');
 
   const filters = element('div', '', 'document-filters');
-  filters.append(element('strong', title));
   const diagnosis = element('p', config.population);
   const intervention = element('select');
   intervention.setAttribute('aria-label', 'Intervention');
@@ -58,15 +58,17 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
   panel.dataset.documentScope = scope;
   const stage = document.querySelector('.map-stage');
   const paperInformation = scope === 'paper' ? element('section', '', 'document-paper-information') : undefined;
-  const returnControl = paperInformation ? element('div', '', 'document-return') : undefined;
+  const levelControls = scope !== 'world' ? element('div', '', 'document-level-controls') : undefined;
+  const viewerStatus = element('p');
+  viewerStatus.setAttribute('role', 'status');
+  if (levelControls) filters.append(levelControls, viewerStatus);
   if (paperInformation) {
     paperInformation.setAttribute('aria-label', 'Publication information');
     gallery.setAttribute('aria-label', 'Publication document');
     filters.after(paperInformation);
-    header.querySelector('#open-repo').before(returnControl);
   }
   const transitions = createProjectTransitions(stage, ref => ref.href, {
-    continuousZoom: scope === 'world', upHost: returnControl,
+    continuousZoom: scope === 'world', upHost: levelControls, downHost: levelControls,
   });
   (scope === 'world' ? document.querySelector('#site-details') : stage).append(gallery);
 
@@ -113,7 +115,7 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
     try {
       if (!uuid.test(id)) throw new Error('Invalid paper ID.');
       const recordUrl = webUrl(id + '.json', records);
-      const [paper, render] = await Promise.all([
+      const [paper, { render }] = await Promise.all([
         readJson(recordUrl),
         viewerModule,
       ]);
@@ -144,33 +146,25 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
       showPaper(requestedPaper);
       return;
     }
-    const heading = element('h1', 'Publications');
-    gallery.replaceChildren(heading, element('p', 'Loading publications…'));
+    viewerStatus.textContent = 'Loading publications…';
+    gallery.replaceChildren();
     try {
       const galleryUrl = webUrl(id + '.json', byOrganization);
       if (!galleryRequest) {
         galleryRequest = readJson(galleryUrl);
         galleryRequest.catch(() => { galleryRequest = undefined; });
       }
-      const [rows, render] = await Promise.all([galleryRequest, viewerModule]);
+      const [rows, { render }] = await Promise.all([galleryRequest, viewerModule]);
       if (version !== galleryVersion) return;
       const filtered = rows.filter(row => !intervention.value || row.strategy === intervention.value);
-      const tiles = element('div');
-      const openPaper = element('a', 'Open selected paper', 'document-open-record');
-      openPaper.hidden = true;
-      gallery.replaceChildren(heading, tiles, openPaper);
-      if (!filtered.length) {
-        tiles.append(element('p', 'No publications match this intervention.'));
-        return;
-      }
-      render(tiles, { rows: filtered, baseUrl: galleryUrl, onOpen: openPaperRecord, onSelect(row) {
+      viewerStatus.textContent = filtered.length ? '' : 'No publications match this intervention.';
+      if (!filtered.length) return;
+      render(gallery, { rows: filtered, baseUrl: galleryUrl, onOpen: openPaperRecord, onSelect(row) {
         selectedPaper = row;
         updateNavigation();
-        openPaper.href = scopeLink(row.title, id, row.id).href;
-        openPaper.hidden = false;
       } });
     } catch {
-      if (version === galleryVersion) gallery.replaceChildren(element('p', 'Could not load publications.'));
+      if (version === galleryVersion) viewerStatus.textContent = 'Could not load publications.';
     }
   }
 
@@ -188,16 +182,20 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
     if (config.viewers.world?.id !== globe.id || !globe.revisions.includes(config.viewers.world.revision)) {
       throw new Error('Unsupported globe viewer revision.');
     }
-    const [model] = await Promise.all([
+    const [model, viewer] = await Promise.all([
       dependency(config.model, base, 'object-3d'),
       dependency(config.viewers.world, base, 'viewer-3d'),
     ]);
+    showViewerHeader({ projectTitle: title, projectUrl, viewer });
     const earth = { ...await loadEarth(model), initialCamera: config.initialCamera };
     showGlobe({ ...earth, sites, sitesById, lookupInstitution: async () => undefined }, title, onSelect);
     if (sitesById.has(requestedOrg)) {
       document.querySelector(`#site-entries button[data-site-id="${requestedOrg}"]`)?.click();
     }
   } else {
+    const view = await viewerModule;
+    showViewerHeader({ projectTitle: title, projectUrl, viewer: view.viewer,
+      fallback: scope === 'research' ? 'Publications' : 'PDF viewer' });
     const organization = sitesById.get(requestedOrg);
     stage.dataset.documentViewer = scope;
     stage.dataset.ready = '';
@@ -213,6 +211,13 @@ export async function openDocumentProject(config, base, page, { title, showGlobe
     intervention.hidden = scope === 'paper';
 
     if (scope === 'research') {
+      const size = element('select');
+      size.setAttribute('aria-label', 'Tile size');
+      for (const [label, value] of [['Tile size · Auto', 'auto'], ['Tile size · Compact', 'compact'], ['Tile size · Large', 'large']]) {
+        size.add(new Option(label, value));
+      }
+      size.addEventListener('change', () => { gallery.dataset.tileSize = size.value; });
+      intervention.after(size);
       stage.addEventListener('wheel', event => {
         if (!event.metaKey || event.deltaY <= 0 || event.defaultPrevented) return;
         event.preventDefault();
