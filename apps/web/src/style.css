@@ -457,8 +457,8 @@ dd { margin: 0.2rem 0 0; max-inline-size: 36ch; }
 
 #open-repo {
   padding: .35rem .65rem;
-  background: var(--paper);
-  color: #3D523D;
+  background: #3D523D;
+  color: var(--paper);
   border: 1px solid currentColor;
   cursor: pointer;
 }
