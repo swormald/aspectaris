@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "9fe36769-5ad1-5f23-b6fe-77978ef87068",
+  "repoType": "db-shard",
+  "name": "OT Research Organizations",
+  "provides": [
+    "aspectaris.ot-organizations.v1"
+  ],
+  "entrypoints": {
+    "snapshot": "index.json"
+  }
+}

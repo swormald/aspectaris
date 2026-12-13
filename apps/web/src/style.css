@@ -591,3 +591,33 @@ body > #open-repo {
   max-width: calc(100% - 5.25rem);
   padding: 0.6rem 0.8rem;
 }
+
+.ot-filters { display: grid; gap: .4rem; }
+.ot-filters p { margin: 0; font-size: var(--note-size); }
+.ot-filters select { width: 100%; min-width: 0; padding: .35rem; font: inherit; color: #3D523D; background: var(--paper); }
+.ot-gallery { margin-top: 1rem; }
+.ot-gallery h3 { margin-block: .5rem; font-size: 1rem; }
+.ot-publication-list { display: grid; gap: .4rem; list-style: none; padding: 0; margin: 0; }
+.ot-publication {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: .6rem;
+  width: 100%;
+  padding: .5rem;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.ot-publication small { display: block; margin-top: .3rem; }
+.ot-citation-thumbnail { display: grid; place-items: center; align-self: start; aspect-ratio: 3 / 4; background: var(--paper); color: #3D523D; font-size: .75rem; }
+.ot-paper-dialog { width: min(46rem, calc(100% - 2rem)); max-height: 85dvh; background: var(--paper); color: #3D523D; border: 1px solid currentColor; }
+.ot-paper-dialog::backdrop { background: rgb(33 46 33 / 0.5); }
+.ot-paper-dialog button { margin-bottom: 1rem; color: inherit; font: inherit; }
+.ot-paper-facts { display: grid; grid-template-columns: auto 1fr; gap: .5rem 1rem; }
+.ot-paper-facts dt { font-weight: 700; }
+.ot-paper-facts dd { margin: 0; }
+.ot-paper-links { display: flex; flex-wrap: wrap; gap: 1rem; }

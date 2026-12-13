@@ -1,0 +1,23 @@
+{
+  "id": "b0777d8a-e845-556d-aebf-5796c74ab2f5",
+  "title": "An intervention for sensory difficulties in children with autism: a randomized trial",
+  "year": 2014,
+  "author": "Schaaf et al.",
+  "design": "Randomized controlled trial",
+  "age": "4–8 years",
+  "strategy": "Ayres Sensory Integration",
+  "population": "Autism and sensory differences",
+  "outcome": "Daily living and individualized goals",
+  "source": "https://link.springer.com/article/10.1007/s10803-013-1983-8",
+  "pdf": null,
+  "organizations": [
+    {
+      "id": "376388a6-3c8f-5035-88ee-87830372e1c4",
+      "role": "Research affiliation or study collaborator",
+      "source": "https://link.springer.com/article/10.1007/s10803-013-1983-8"
+    }
+  ],
+  "identifiers": {
+    "pmid": "24214165"
+  }
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "id": "376388a6-3c8f-5035-88ee-87830372e1c4",
+    "name": "Thomas Jefferson University · Schaaf Laboratory",
+    "location": "Philadelphia, US",
+    "lat": 39.949,
+    "lng": -75.156,
+    "website": "https://research.jefferson.edu/labs/researcher/schaaf-laboratory/publications.html",
+    "focus": "Autism and sensory intervention research",
+    "type": "Research affiliation or study collaborator",
+    "strategies": [
+      "Ayres Sensory Integration"
+    ]
+  },
+  {
+    "id": "c6ac129c-c89e-5c45-97dc-b262af00106d",
+    "name": "Cardiff University · Centre for Trials Research",
+    "location": "Cardiff, UK",
+    "lat": 51.486,
+    "lng": -3.181,
+    "website": "https://www.cardiff.ac.uk/centre-for-trials-research/research/studies-and-trials/view/senita",
+    "focus": "Autism and sensory intervention research",
+    "type": "Research affiliation or study collaborator",
+    "strategies": [
+      "Sensory integration therapy"
+    ]
+  },
+  {
+    "id": "89990939-f140-5a51-a455-d1c9d206571a",
+    "name": "Cardiff University · Wales Autism Research Centre",
+    "location": "Cardiff, UK",
+    "lat": 51.489,
+    "lng": -3.177,
+    "website": "https://www.cardiff.ac.uk/wales-autism-research-centre",
+    "focus": "Autism and sensory intervention research",
+    "type": "Research affiliation or study collaborator",
+    "strategies": [
+      "Multisensory environment"
+    ]
+  },
+  {
+    "id": "1692393a-8a0f-5fc6-9a5f-c3c2bbb1eaaf",
+    "name": "Evelina London Children’s Hospital",
+    "location": "London, UK",
+    "lat": 51.498,
+    "lng": -0.119,
+    "website": "https://www.evelinalondon.nhs.uk/",
+    "focus": "Autism and sensory intervention research",
+    "type": "Research affiliation or study collaborator",
+    "strategies": [
+      "Weighted blanket"
+    ]
+  },
+  {
+    "id": "64761300-3ae8-5d9d-899b-2071b8d67d26",
+    "name": "University of Alberta · Occupational Therapy",
+    "location": "Edmonton, Canada",
+    "lat": 53.526,
+    "lng": -113.526,
+    "website": "https://www.ualberta.ca/en/occupational-therapy/index.html",
+    "focus": "Autism and sensory intervention research",
+    "type": "Research affiliation or study collaborator",
+    "strategies": [
+      "Weighted vest"
+    ]
+  },
+  {
+    "id": "4f3a6d72-744d-5840-933f-826cfb347b8b",
+    "name": "USC Chan Division of Occupational Science and Occupational Therapy",
+    "location": "Los Angeles, US",
+    "lat": 34.061,
+    "lng": -118.205,
+    "website": "https://chan.usc.edu/",
+    "focus": "Autism and sensory intervention research",
+    "type": "Research affiliation or study collaborator",
+    "strategies": [
+      "Environmental modification",
+      "Evidence review"
+    ]
+  },
+  {
+    "id": "b07244e3-65f3-508a-a97f-171afa993844",
+    "name": "Children’s Hospital Los Angeles",
+    "location": "Los Angeles, US",
+    "lat": 34.098,
+    "lng": -118.29,
+    "website": "https://www.chla.org/",
+    "focus": "Autism and sensory intervention research",
+    "type": "Research affiliation or study collaborator",
+    "strategies": [
+      "Environmental modification"
+    ]
+  },
+  {
+    "id": "603c77cd-e3c1-56e1-a0fc-5fcf1932d190",
+    "name": "Nagasaki University · Rehabilitation Sciences",
+    "location": "Nagasaki, Japan",
+    "lat": 32.788,
+    "lng": 129.864,
+    "website": "https://www.nagasaki-u.ac.jp/en/",
+    "focus": "Autism and sensory intervention research",
+    "type": "Research affiliation or study collaborator",
+    "strategies": [
+      "Auditory accommodation"
+    ]
+  },
+  {
+    "id": "18352bac-71f9-58cd-a771-5d96e2e0cbbe",
+    "name": "IRCCS Centro Neurolesi Bonino Pulejo",
+    "location": "Messina, Italy",
+    "lat": 38.198,
+    "lng": 15.555,
+    "website": "https://www.irccsme.it/",
+    "focus": "Autism and sensory intervention research",
+    "type": "Research affiliation or study collaborator",
+    "strategies": [
+      "Multisensory environment"
+    ]
+  },
+  {
+    "id": "4336b46a-7aeb-5093-8e6d-a8e8aa4c5f04",
+    "name": "Hacettepe University · Occupational Therapy",
+    "location": "Ankara, Türkiye",
+    "lat": 39.931,
+    "lng": 32.864,
+    "website": "https://www.hacettepe.edu.tr/english",
+    "focus": "Autism and sensory intervention research",
+    "type": "Research affiliation or study collaborator",
+    "strategies": [
+      "Sensory integration therapy"
+    ]
+  },
+  {
+    "id": "3e9344c2-f49e-573b-8883-c5f04ade5d6f",
+    "name": "University of Palermo",
+    "location": "Palermo, Italy",
+    "lat": 38.107,
+    "lng": 13.348,
+    "website": "https://www.unipa.it/",
+    "focus": "Autism and sensory intervention research",
+    "type": "Research affiliation or study collaborator",
+    "strategies": [
+      "Environmental modification"
+    ]
+  }
+]

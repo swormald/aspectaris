@@ -20,6 +20,7 @@ export function createEntryList(entries, label, onSelect, searchable = false) {
     const row = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';
+    button.dataset.siteId = id;
     button.textContent = name;
     button.setAttribute('aria-pressed', 'false');
     if (subtitle) {

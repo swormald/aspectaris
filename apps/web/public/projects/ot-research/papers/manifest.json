@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "f0762169-419d-5659-b9cc-bd050c71eaeb",
+  "repoType": "db-shard",
+  "name": "OT Research Papers",
+  "provides": [
+    "aspectaris.ot-papers.v1"
+  ],
+  "entrypoints": {
+    "records": "records/",
+    "byOrganization": "organizations/"
+  }
+}

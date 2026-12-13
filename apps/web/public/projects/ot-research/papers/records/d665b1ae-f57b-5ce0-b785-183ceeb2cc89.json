@@ -1,0 +1,23 @@
+{
+  "id": "d665b1ae-f57b-5ce0-b785-183ceeb2cc89",
+  "title": "Effectiveness of Earmuffs and Noise-cancelling Headphones for Coping with Hyper-reactivity to Auditory Stimuli in Children with Autism Spectrum Disorder",
+  "year": 2016,
+  "author": "Ikuta et al.",
+  "design": "Preliminary intervention study",
+  "age": "Children",
+  "strategy": "Auditory accommodation",
+  "population": "Autism and sensory differences",
+  "outcome": "Auditory hyperreactivity",
+  "source": "https://pubmed.ncbi.nlm.nih.gov/30186064/",
+  "pdf": "https://nagasaki-u.repo.nii.ac.jp/record/3882/files/ISYK940_Ikuta.pdf",
+  "organizations": [
+    {
+      "id": "603c77cd-e3c1-56e1-a0fc-5fcf1932d190",
+      "role": "Research affiliation or study collaborator",
+      "source": "https://pubmed.ncbi.nlm.nih.gov/30186064/"
+    }
+  ],
+  "identifiers": {
+    "pmid": "30186064"
+  }
+}
