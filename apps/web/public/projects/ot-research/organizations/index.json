@@ -131,6 +131,32 @@
     ]
   },
   {
+    "id": "80843a5a-5763-5835-a310-45444e5b1ba8",
+    "name": "İstanbul Atlas University · Occupational Therapy",
+    "location": "Istanbul, Türkiye",
+    "lat": 41.099,
+    "lng": 28.973,
+    "website": "https://www.atlas.edu.tr/en/",
+    "focus": "Autism and sensory intervention research",
+    "type": "Research affiliation or study collaborator",
+    "strategies": [
+      "Sensory integration therapy"
+    ]
+  },
+  {
+    "id": "a266cbf6-e5f3-5dff-b5d4-ed8cc7a736d5",
+    "name": "Oasi Research Institute",
+    "location": "Troina, Italy",
+    "lat": 37.784,
+    "lng": 14.594,
+    "website": "https://www.irccs.oasi.en.it/",
+    "focus": "Autism and sensory intervention research",
+    "type": "Research affiliation or study collaborator",
+    "strategies": [
+      "Environmental modification"
+    ]
+  },
+  {
     "id": "3e9344c2-f49e-573b-8883-c5f04ade5d6f",
     "name": "University of Palermo",
     "location": "Palermo, Italy",
