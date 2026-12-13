@@ -91,7 +91,7 @@ export function addProjectNavigation(config, selected, base, page) {
     label.textContent = title;
     const list = document.createElement('ul');
     group.append(label, list);
-    panel.querySelector('.map-credits').before(group);
+    panel.querySelector('.site-card').append(group);
     return { group, list, refs };
   });
 

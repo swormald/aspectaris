@@ -7,7 +7,7 @@ Longevity Map uses modernist editorial design for an interactive atlas. Oversize
 - Use Archivo Variable throughout. Preserve site names’ capitalization. Balance multi-line site headings and allow unusually long words and links to wrap.
 - Set body copy at `1rem` with `1.5` line height. Use `0.875rem` for labels and attribution. Reserve uppercase for field labels. Cap specification text at `36ch`.
 - Use a shared horizontal gutter of `clamp(1rem, 2.4vw, 2rem)` for the map controls and details panel. Use `0.5rem`, `1rem`, `1.5rem`, and `2rem` for recurring gaps and insets. Separate specification groups with thin rules.
-- Give the globe about four fifths of the desktop layout, with the details panel filling the left column from top to bottom. Use the app favicon as the repository link at the top left of the panel. At `720px` and below, show the panel as a compact bottom banner. Tapping the site name or selecting a map marker opens the panel to half the viewport height. On mobile, the chevron opens the site picker. Keep the keyboard focus ring visible.
+- Give the globe about four fifths of the desktop layout, with the details panel filling the left column from top to bottom. Use the app favicon as the repository link at the top left of the panel. At `720px` and below, show the panel as a compact bottom banner. Tapping the site name or selecting a map marker opens the panel to half the viewport height. The upper list scrolls independently of the white-bordered information card. In the mobile drawer, the chevron opens and closes the list and card. Keep record references in the card and model or map attribution in the footer. Keep the keyboard focus ring visible.
 
 The spacing and reading-width rules draw on published grid and typography guidance. [IBM Carbon 2x Grid](https://www.carbondesignsystem.com/building-blocks/foundations/2x-grid/guidelines) · [USWDS Typography](https://designsystem.digital.gov/components/typography/)
 
@@ -20,7 +20,7 @@ The spacing and reading-width rules draw on published grid and typography guidan
 | Amber | `#C87620` | Landing-page focus ring |
 | Dark brown | `#453724` | Primary text and translucent shadows |
 
-Keep the backdrop off-white. Define the globe’s edge with its halo. Start the translucent green (`#597659`) halo at the globe’s rim and fade it to transparent over `4.5rem`. Size the halo with the globe as it zooms. Cast the details panel’s brown shadow leftward onto the map on desktop and upward across the seam on mobile.
+Keep the backdrop off-white. Define the globe’s edge with its halo. Start the translucent green (`#597659`) halo at the globe’s rim and fade it to transparent over `4.5rem`. Size the halo with the globe as it zooms. Cast the details panel’s brown shadow rightward onto the map on desktop and upward across the seam on mobile.
 
 ## Palette ramps
 

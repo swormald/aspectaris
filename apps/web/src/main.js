@@ -54,7 +54,6 @@ function showGlobe({ sites, sitesById, lookupInstitution, projectSources, ...sce
     }, lookupInstitution);
     updateSelection(sites[0], false);
   } else {
-    document.querySelector('#site-picker').hidden = true;
     document.querySelector('.panel-toggle').hidden = true;
     document.querySelector('#site-details').hidden = true;
     document.querySelector('#site-name').textContent = title;

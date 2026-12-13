@@ -39,25 +39,28 @@
       <a class="repo-link" href="https://github.com/swormald/aspectaris" aria-label="Back to the GitHub repository">
         <img src="/favicon.svg" width="32" height="32" alt="">
       </a>
-      <div class="site-heading">
-        <h2 id="site-name" aria-live="polite"></h2>
-        <button class="panel-toggle" type="button" aria-controls="site-details" aria-expanded="false" aria-label="Show site details"></button>
-        <select id="site-picker" aria-label="Choose a longevity site"></select>
+      <ul id="site-entries" class="site-entries" aria-label="Site records" hidden></ul>
+      <div class="site-card">
+        <div class="site-heading">
+          <h2 id="site-name" aria-live="polite"></h2>
+          <button class="panel-toggle" type="button" aria-controls="site-entries site-details" aria-expanded="false" aria-label="Show site details"></button>
+        </div>
+        <section id="site-details" aria-live="polite">
+          <p id="site-location"></p>
+          <dl>
+            <div id="site-address-row" hidden><dt>Address</dt><dd id="site-address"></dd></div>
+            <div id="site-institution-row" hidden><dt>Institution</dt><dd id="site-institution"></dd></div>
+            <div><dt>Focus</dt><dd id="site-focus"></dd></div>
+            <div><dt>Site type</dt><dd id="site-type"></dd></div>
+          </dl>
+          <a class="website-preview" id="site-website" target="_blank" rel="noopener noreferrer">
+            <span class="website-preview-label">Official website</span>
+            <span id="site-website-domain"></span>
+            <span class="website-preview-arrow" aria-hidden="true">↗</span>
+          </a>
+          <section class="site-references" id="site-references" aria-label="References" hidden></section>
+        </section>
       </div>
-      <section id="site-details" aria-live="polite">
-        <p id="site-location"></p>
-        <dl>
-          <div id="site-address-row" hidden><dt>Address</dt><dd id="site-address"></dd></div>
-          <div id="site-institution-row" hidden><dt>Institution</dt><dd id="site-institution"></dd></div>
-          <div><dt>Focus</dt><dd id="site-focus"></dd></div>
-          <div><dt>Site type</dt><dd id="site-type"></dd></div>
-        </dl>
-        <a class="website-preview" id="site-website" target="_blank" rel="noopener noreferrer">
-          <span class="website-preview-label">Official website</span>
-          <span id="site-website-domain"></span>
-          <span class="website-preview-arrow" aria-hidden="true">↗</span>
-        </a>
-      </section>
       <footer class="map-credits" aria-label="Map data credits">
         <a href="https://www.naturalearthdata.com/">Natural Earth</a>
         <span id="road-attribution" hidden>

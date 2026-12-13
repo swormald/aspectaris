@@ -1,7 +1,7 @@
 import { dependency, readJson, webUrl } from './project-loader.js';
 import { showRepo } from './repo-browser.js';
 import { mountModel } from './model-renderer.js';
-import { bindDetailsDrawer } from './site-panel/index.js';
+import { bindDetailsDrawer, createEntryList } from './site-panel/index.js';
 
 const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
 const statsType = 'aspectaris.part-stats.v1';
@@ -109,11 +109,13 @@ export async function showModel({ parts, modelUrl, stats = new Map(), attributio
   const setPanelExpanded = bindDetailsDrawer();
   const heading = document.querySelector('#site-name');
   heading.textContent = title;
-  const picker = document.querySelector('#site-picker');
-  picker.setAttribute('aria-label', 'Select model part');
   const detail = document.querySelector('#site-details');
   detail.replaceChildren();
-  for (const part of parts) picker.add(new Option(part.label, part.id));
+  const selectEntry = createEntryList(
+    parts.map(part => ({ id: part.id, name: part.label })),
+    stats.size ? 'Model part records' : 'Model structures',
+    id => select(id, true),
+  );
   const byId = new Map(parts.map(part => [part.id, part]));
   const toolbar = document.createElement('div');
   toolbar.className = 'model-tools';
@@ -121,17 +123,16 @@ export async function showModel({ parts, modelUrl, stats = new Map(), attributio
   toolbar.setAttribute('aria-label', 'Model controls');
   stage.after(toolbar);
   const renderer = await mountModel({ container, modelUrl, parts, toolbar, onSelect: id => select(id, true) });
-  picker.addEventListener('change', () => select(picker.value, true));
   select(parts[0].id, false);
   stage.dataset.ready = '';
   stage.querySelector('.map-loader').hidden = true;
 
   function select(id, expand) {
-    picker.value = id;
+    if (expand) setPanelExpanded(true);
+    selectEntry(id);
     renderer.select(id);
     heading.textContent = byId.get(id).label;
     onPartSelect?.(id, projectSources?.get(id));
-    if (expand) setPanelExpanded(true);
     const list = document.createElement('dl');
     for (const metric of stats.get(id)?.metrics || []) {
       const name = document.createElement('dt');
