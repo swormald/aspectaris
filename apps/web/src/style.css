@@ -150,7 +150,7 @@ body {
   pointer-events: none;
 }
 
-.repo-link, #rotation-toggle {
+#rotation-toggle {
   position: absolute;
   top: 0;
   width: 2.25rem;
@@ -164,12 +164,18 @@ body {
 }
 
 .repo-link {
-  left: 0;
   display: grid;
+  align-self: flex-start;
   place-items: center;
-  font-weight: 700;
-  text-decoration: none;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0 0 var(--space-1);
+  border: 1px solid transparent;
+  border-radius: .4rem;
 }
+
+.repo-link:hover { border-color: var(--rule); }
 
 #rotation-toggle { right: 0; }
 
@@ -190,14 +196,14 @@ body {
   border-inline: 0.1875rem solid currentColor;
 }
 
-.repo-link:hover, #rotation-toggle:hover { color: var(--rule); }
+#rotation-toggle:hover { color: var(--rule); }
 
-.map[data-close] :is(.repo-link, #rotation-toggle) {
+.map[data-close] #rotation-toggle {
   color: #BBE7BA;
   filter: drop-shadow(0 0 1px #212E21);
 }
 
-.map[data-close] :is(.repo-link, #rotation-toggle):hover { color: var(--paper); }
+.map[data-close] #rotation-toggle:hover { color: var(--paper); }
 
 #map-status {
   margin: var(--space-1) 3rem 0;

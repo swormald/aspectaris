@@ -13,7 +13,24 @@ main and standalone map apps use the existing Vite layout under `apps/web/`.
 
 ## App
 
-**`repoType: "app"`**. The root manifest and `apps/web/` contain the
+**`repoType: "app"`**.
+
+```text
+aspectaris/
+├── README.md
+├── manifest.json
+├── apps/web/
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── public/
+│   └── src/
+├── docs/
+├── libs/
+└── .github/workflows/deploy-pages.yml
+```
+
+The root manifest and `apps/web/` contain the
 launcher, loaders, shared UI, and registered renderers. Vite publishes
 `apps/web/dist/`. [App README](../README.md)
 
@@ -38,7 +55,22 @@ reference includes `id`, `repoType`, `revision`, and `manifest`.
 
 ## Database shard
 
-**`repoType: "db-shard"`**. The root manifest declares a snapshot and its
+**`repoType: "db-shard"`**.
+
+```text
+aspectaris-db-longevity-research-sites/
+├── README.md
+├── manifest.json
+├── data/sites.json
+├── site/
+│   ├── index.html
+│   └── favicon.svg
+└── .github/
+    ├── legacy-directory.py
+    └── workflows/deploy-pages.yml
+```
+
+The root manifest declares a snapshot and its
 format in `provides`. Data lives under `data/`. The longevity shard keeps
 institution names and UUIDs alongside the sites in one snapshot. The
 Pages workflow generates the old lookup paths for existing consumers.
@@ -51,7 +83,28 @@ and licensed copies.
 
 ## 3D viewer
 
-**`repoType: "viewer-3d"`**. A root manifest identifies the viewer and
+**`repoType: "viewer-3d"`**.
+
+```text
+aspectaris-viewer-3d-model/
+├── README.md
+├── manifest.json
+├── package.json
+├── package-lock.json
+├── vite.config.js
+├── src/
+│   ├── model-viewer.js
+│   └── demo.js
+├── site/
+│   ├── index.html
+│   └── public/
+│       ├── manifest.json
+│       ├── body.glb
+│       └── parts.json
+└── .github/workflows/deploy-pages.yml
+```
+
+A root manifest identifies the viewer and
 the formats it accepts. `src/` contains reusable renderer code, and
 `site/` contains the Vite demo and any demo assets. Aspectaris bundles
 its registered renderers.
@@ -60,7 +113,25 @@ its registered renderers.
 
 ## 3D object
 
-**`repoType: "object-3d"`**. The root manifest points to geometry under
+**`repoType: "object-3d"`**.
+
+```text
+aspectaris-3d-human-body/
+├── README.md
+├── manifest.json
+├── assets/
+│   ├── body.glb
+│   ├── parts.json
+│   ├── heart/
+│   └── full-body/
+├── site/
+│   ├── index.html
+│   ├── heart/index.html
+│   └── full-body/index.html
+└── .github/workflows/deploy-pages.yml
+```
+
+The root manifest points to geometry under
 `assets/` or to a versioned external URL. A selectable GLB declares
 `format: "glb-parts-v1"` and supplies a part index mapping UUIDs to model
 nodes. Include source attribution and licensing information when required.
@@ -68,6 +139,14 @@ nodes. Include source attribution and licensing information when required.
 [Human body](https://github.com/swormald/aspectaris-3d-human-body#readme)
 
 ## Stable manifest links
+
+```text
+assets/heart/
+├── latest.json
+├── manifest.json
+├── parts.json
+└── attribution.json
+```
 
 A `latest.json` can declare `repoType: "redirect"` and link to a pinned
 manifest by UUID, type, commit SHA, and URL. The app follows one hop and
