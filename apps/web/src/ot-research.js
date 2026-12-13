@@ -21,10 +21,9 @@ function sourceLink(label, url) {
 export async function openOtResearch(config, base, page, showGlobe, earthScene) {
   const orgUrl = webUrl(config.organizations, base);
   const paperUrl = webUrl(config.papers, base);
-  const [org, papers, earth] = await Promise.all([
+  const [org, papers] = await Promise.all([
     manifest(orgUrl, 'db-shard'),
     manifest(paperUrl, 'db-shard'),
-    earthScene,
   ]);
   if (!org.provides?.includes('aspectaris.ot-organizations.v1')
     || !papers.provides?.includes('aspectaris.ot-papers.v1')) {
@@ -53,7 +52,6 @@ export async function openOtResearch(config, base, page, showGlobe, earthScene) 
 
   const gallery = element('section', '', 'ot-gallery');
   gallery.setAttribute('aria-label', 'Research publications');
-  document.querySelector('#site-details').append(gallery);
   const requestedOrg = page.searchParams.get('organization');
   const requestedPaper = page.searchParams.get('paper');
   const scope = sitesById.has(requestedOrg) && requestedPaper ? 'paper'
@@ -62,6 +60,8 @@ export async function openOtResearch(config, base, page, showGlobe, earthScene) 
   const detail = element('article', '', 'ot-paper-detail');
   const stage = document.querySelector('.map-stage');
   const transitions = createProjectTransitions(stage, ref => ref.href);
+  (scope === 'world' ? document.querySelector('#site-details') : stage).append(gallery);
+
   const galleries = new Map();
   let activeSite;
   let selectedPaper;
@@ -93,11 +93,11 @@ export async function openOtResearch(config, base, page, showGlobe, earthScene) 
   }
 
   async function showPaper(id) {
-    if (!uuid.test(id)) return;
-    const heading = element('h3', 'Loading paper…');
+    const heading = element('h1', 'Loading paper…');
     detail.replaceChildren(heading);
     gallery.replaceChildren(detail);
     try {
+      if (!uuid.test(id)) throw new Error('Invalid paper ID.');
       const paper = await readJson(webUrl(id + '.json', records));
       if (paper.id !== id) throw new Error('Unexpected paper ID.');
       heading.textContent = paper.title;
@@ -141,7 +141,8 @@ export async function openOtResearch(config, base, page, showGlobe, earthScene) 
       showPaper(requestedPaper);
       return;
     }
-    gallery.replaceChildren(element('h3', 'Publications'), element('p', 'Loading publications…'));
+    const heading = element('h1', 'Publications');
+    gallery.replaceChildren(heading, element('p', 'Loading publications…'));
     try {
       if (!galleries.has(id)) {
         const request = readJson(webUrl(id + '.json', byOrganization));
@@ -175,7 +176,7 @@ export async function openOtResearch(config, base, page, showGlobe, earthScene) 
       }
       const openPaper = element('a', 'Open selected paper', 'ot-open-paper');
       openPaper.hidden = true;
-      gallery.replaceChildren(element('h3', 'Publications'),
+      gallery.replaceChildren(heading,
         filtered.length ? list : element('p', 'No publications for this intervention at this organization.'), openPaper);
       if (filtered.length === 1) list.querySelector('button').click();
     } catch {
@@ -187,16 +188,55 @@ export async function openOtResearch(config, base, page, showGlobe, earthScene) 
     if (id === activeSite || (scope !== 'world' && id !== requestedOrg)) return;
     selectOrganization(id);
   }
-  onSelect.setZoomReader = read => transitions.setZoomReader(direction => {
-    if (scope !== 'world' && direction === 'up') return read(direction) * earth.initialCamera.altitude / 0.025;
-    return read(direction);
-  });
+  if (scope === 'world') {
+    onSelect.setZoomReader = transitions.setZoomReader;
+    const earth = await earthScene();
+    showGlobe({ ...earth, sites, sitesById, lookupInstitution: async () => undefined }, 'OT Research Atlas', onSelect);
+    if (sitesById.has(requestedOrg)) {
+      document.querySelector(`#site-entries button[data-site-id="${requestedOrg}"]`)?.click();
+    }
+  } else {
+    const organization = sitesById.get(requestedOrg);
+    stage.dataset.otViewer = scope;
+    stage.dataset.ready = '';
+    stage.querySelector('.map-loader').hidden = true;
+    stage.querySelector('#globe').hidden = true;
+    stage.closest('.map').setAttribute('aria-label', scope === 'research' ? 'Publication gallery' : 'Paper viewer');
+    document.querySelector('.map-credits').hidden = true;
+    document.querySelector('.panel-toggle').hidden = true;
+    document.querySelector('#site-details').replaceChildren();
+    document.querySelector('#site-name').textContent = organization.name;
+    diagnosis.textContent = organization.location;
+    filters.append(sourceLink('Organization website', organization.website));
+    intervention.hidden = scope === 'paper';
 
-  const visibleSites = scope === 'world' ? sites : [sitesById.get(requestedOrg)];
-  if (scope !== 'world') {
-    earth.initialCamera = { ...earth.initialCamera, lat: visibleSites[0].lat, lng: visibleSites[0].lng, altitude: 0.015 };
+    let zoom = 1;
+    function adjustZoom(delta) {
+      zoom = Math.min(2, Math.max(0.35, zoom * Math.exp(delta / 500)));
+      gallery.style.setProperty('--ot-scale', 1 / Math.sqrt(zoom));
+    }
+    transitions.setZoomReader(() => zoom);
+    stage.addEventListener('wheel', event => {
+      const zoomIn = event.deltaY < 0 && selectedPaper;
+      const zoomOut = event.deltaY > 0 && gallery.scrollTop + gallery.clientHeight >= gallery.scrollHeight - 1;
+      if (!zoomIn && !zoomOut && !event.ctrlKey) return;
+      event.preventDefault();
+      adjustZoom(event.deltaY);
+    }, { passive: false });
+    let lastGap;
+    function trackPinch(event) {
+      const [first, second] = event.touches;
+      const gap = event.touches.length === 2
+        ? Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY)
+        : undefined;
+      if (gap && lastGap) adjustZoom(500 * Math.log(lastGap / gap));
+      lastGap = gap;
+    }
+    for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) {
+      stage.addEventListener(type, trackPinch, { passive: true });
+    }
+    onSelect(requestedOrg);
   }
-  showGlobe({ ...earth, sites: visibleSites, sitesById, lookupInstitution: async () => undefined }, 'OT Research Atlas', onSelect);
 
   intervention.addEventListener('change', () => {
     const buttons = [...document.querySelectorAll('#site-entries button[data-site-id]')];
@@ -212,7 +252,4 @@ export async function openOtResearch(config, base, page, showGlobe, earthScene) 
     }
   });
 
-  if (scope !== 'world' || sitesById.has(requestedOrg)) {
-    document.querySelector(`#site-entries button[data-site-id="${requestedOrg}"]`)?.click();
-  }
 }

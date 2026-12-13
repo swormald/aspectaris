@@ -80,7 +80,7 @@ async function openProject(url, entry) {
   }
   if (config.schemaVersion === 2 && config.kind === 'scene' && config.renderer === 'ot-research-v1') {
     const { openOtResearch } = await import('./ot-research.js');
-    return openOtResearch(config, configUrl, page, showGlobe, earthScene(new URL(lock.live.earth)));
+    return openOtResearch(config, configUrl, page, showGlobe, () => earthScene(new URL(lock.live.earth)));
   }
   if (config.schemaVersion === 2 && config.kind === 'collection') {
     openCollection(config, title, configUrl, page);

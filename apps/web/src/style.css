@@ -625,3 +625,48 @@ body > #open-repo {
 
 .site-panel[data-ot-scope="research"] .site-card,
 .site-panel[data-ot-scope="paper"] .site-card { max-height: 72%; }
+
+.map-stage[data-ot-viewer]::before { display: none; }
+
+.map-stage[data-ot-viewer] .ot-gallery {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: clamp(1rem, 4vw, 3rem);
+  padding-right: max(4.5rem, 6vw);
+  color: #3D523D;
+}
+
+.map-stage[data-ot-viewer] h1 {
+  font-size: clamp(1.5rem, 3.2vw, 2.75rem);
+  line-height: 1.1;
+  margin: 0 0 1rem;
+}
+
+[data-ot-viewer="research"] .ot-publication-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(13rem * var(--ot-scale, 1))), 1fr));
+  gap: 1rem;
+}
+
+[data-ot-viewer="research"] .ot-publication {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: start;
+  padding: .75rem;
+}
+
+[data-ot-viewer="research"] .ot-citation-thumbnail {
+  width: min(65%, 7.5rem);
+  justify-self: center;
+  border: 1px solid currentColor;
+  background: #FFF;
+}
+
+[data-ot-viewer="paper"] .ot-paper-detail {
+  max-width: 52rem;
+  margin-inline: auto;
+}
