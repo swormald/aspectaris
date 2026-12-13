@@ -236,6 +236,7 @@ a:hover { text-decoration-thickness: 0.12em; }
   max-height: 100dvh;
   gap: var(--space-1);
   --rule: #93C193;
+  --entry-inset: .25rem;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -313,7 +314,8 @@ dd { margin: 0.2rem 0 0; max-inline-size: 36ch; }
 .site-entries-frame, .site-card { margin-inline: calc(-1 * var(--gutter)); }
 
 .site-entry-search {
-  width: 100%;
+  min-width: 0;
+  margin-inline: calc(var(--entry-inset) - var(--gutter));
   flex-shrink: 0;
   padding: .35rem var(--space-1);
   border: 1px solid var(--paper);
@@ -357,7 +359,7 @@ dd { margin: 0.2rem 0 0; max-inline-size: 36ch; }
   touch-action: pan-y;
   overscroll-behavior: contain;
   margin: 0;
-  padding: .65rem .25rem;
+  padding: .65rem var(--entry-inset);
   list-style: none;
 }
 
