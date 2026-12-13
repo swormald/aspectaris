@@ -125,6 +125,7 @@ export async function showModel({ parts, modelUrl, stats = new Map(), attributio
   toolbar.setAttribute('aria-label', 'Model controls');
   stage.after(toolbar);
   const renderer = await mountModel({ container, modelUrl, parts, toolbar, onSelect: id => select(id, true) });
+  onPartSelect?.setZoomReader?.(renderer.zoomRatio);
   select(parts[0].id, false);
   stage.dataset.ready = '';
   stage.querySelector('.map-loader').hidden = true;

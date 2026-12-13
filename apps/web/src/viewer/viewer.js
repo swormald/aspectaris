@@ -226,8 +226,10 @@ export function mountGlobe({ container, sites, world, regionsUrl, initialCamera,
     showStatus('The globe could not load. You can still explore sites in the details panel.');
   });
 
-  return id => {
+  const focusSite = id => {
     const site = sitesById.get(id);
     if (site) selectSite(site, true);
   };
+  focusSite.zoomRatio = () => globe?.pointOfView().altitude / (initialCamera?.altitude ?? 1.75);
+  return focusSite;
 }

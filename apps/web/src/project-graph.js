@@ -1,4 +1,5 @@
 import { webUrl } from './project-loader.js';
+import { createProjectTransitions } from './project-transitions.js';
 import { showRepo } from './repo-browser.js';
 
 const uuidPattern = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
@@ -92,11 +93,16 @@ export function addProjectNavigation(config, selected, base, page) {
     const list = document.createElement('ul');
     group.append(label, list);
     panel.querySelector('.site-card').append(group);
-    return { group, list, refs };
+    return { title, group, list, refs };
   });
 
+  const transitions = groups.some(({ title }) => title !== 'Related projects')
+    ? createProjectTransitions(document.querySelector('.map-stage'), ref => appLink(page, ref.url, ref.id))
+    : undefined;
+
   function showPartLinks(partId, records = []) {
-    for (const { group, list, refs } of groups) {
+    const links = new Map();
+    for (const { title, group, list, refs } of groups) {
       const visible = refs.filter(({ from }) => {
         if (!from) return true;
         if (from.model && from.model !== selected) return false;
@@ -106,10 +112,13 @@ export function addProjectNavigation(config, selected, base, page) {
           && (!from.recordId || record.recordId === from.recordId));
         return false;
       });
+      links.set(title, visible);
       fillLinks(list, visible, page);
       group.hidden = !visible.length;
     }
+    transitions?.update(links.get('Parent projects') || [], links.get('Sub-projects') || []);
   }
+  showPartLinks.setZoomReader = transitions?.setZoomReader;
   showPartLinks();
   return showPartLinks;
 }

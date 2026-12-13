@@ -46,6 +46,9 @@ function showGlobe({ sites, sitesById, lookupInstitution, projectSources, ...sce
     showStatus,
     onSiteSelect: id => updateSelection(sitesById.get(id), true),
   });
+  onSelect?.setZoomReader?.(direction => direction === 'down'
+    ? focusSite.zoomRatio() * (scene.initialCamera.altitude / 0.01)
+    : focusSite.zoomRatio());
   let showSite;
   if (sites.length) {
     showSite = createSitePanel(sites, site => {
