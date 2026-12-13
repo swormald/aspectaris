@@ -107,7 +107,8 @@ export function createProjectTransitions(stage, appLink) {
     }
     pending = { direction, start: now, last: now };
     prompt.href = appLink(ref);
-    prompt.textContent = `Keep zooming to open ${ref.name}`;
+    const name = ref.name.replace(/^Open\s+/i, '');
+    prompt.textContent = `Keep zooming to open ${name}`;
     prompt.hidden = false;
   }
 
