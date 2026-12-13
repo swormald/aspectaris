@@ -32,7 +32,7 @@ export function createEntryList(entries, label, onSelect) {
     row.append(button);
     list.append(row);
   }
-  list.hidden = !entries.length;
+  list.parentElement.hidden = !entries.length;
   let selected;
   return id => {
     selected?.setAttribute('aria-pressed', 'false');
