@@ -302,12 +302,14 @@ dd { margin: 0.2rem 0 0; max-inline-size: 36ch; }
 .website-preview:focus-visible #site-website-domain { text-decoration: underline; }
 
 .website-preview-arrow { align-self: center; }
+.site-entries, .site-card { margin-inline: calc(-1 * var(--gutter)); }
+
 .site-entries {
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  margin: 0;
+  margin-block: 0;
   padding: .25rem;
   background: var(--paper);
   list-style: none;
@@ -335,10 +337,10 @@ dd { margin: 0.2rem 0 0; max-inline-size: 36ch; }
 .site-card {
   flex-shrink: 0;
   max-height: 42%;
+  margin-block-start: calc(-1 * var(--space-1));
   overflow: auto;
   overscroll-behavior: contain;
-  padding: var(--space-1);
-  border: 1px solid #FFF;
+  padding: var(--space-1) var(--gutter);
 }
 
 .site-card #site-name { font-size: clamp(1.1rem, 2vw, 1.75rem); }
@@ -375,7 +377,7 @@ dd { margin: 0.2rem 0 0; max-inline-size: 36ch; }
   .site-panel[data-expanded] { height: 50dvh; }
 
   .site-panel:not([data-expanded]) :is(.site-entries, #site-details, .project-links) { display: none; }
-  .site-panel:not([data-expanded]) .site-card { max-height: none; }
+  .site-panel:not([data-expanded]) .site-card { max-height: none; margin-block-start: 0; }
 
   .site-heading { min-height: 2rem; padding-right: 1.75rem; }
   .site-heading:has(.panel-toggle:not([hidden]))::after {
