@@ -4,7 +4,7 @@ An interactive globe of longevity clinics, companies, and research centers.
 
 [Style guide](docs/style-guide.md)
 
-[Directory criteria](docs/directory.md)
+[Directory criteria](docs/directory.md) · [Repo types and structure](docs/repo-types.md)
 
 ## Repository chain
 
