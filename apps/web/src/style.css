@@ -368,17 +368,20 @@ dd { margin: 0.2rem 0 0; max-inline-size: 36ch; }
 .site-entries button {
   width: 100%;
   padding: .45rem var(--space-1);
-  border: 1px solid color-mix(in srgb, var(--paper) 40%, transparent);
-  background: #3D523D;
-  color: #FFF;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: #3D523D;
   font: inherit;
   text-align: left;
   cursor: pointer;
   overflow-wrap: anywhere;
 }
 
-.site-entries button:hover { border-color: var(--paper); }
-.site-entries button[aria-pressed="true"] { background: #212E21; border-color: #93C193; }
+.site-entries button:hover { box-shadow: inset 0 0 0 1px currentColor; }
+.site-entries button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px currentColor;
+  font-weight: 700;
+}
 .site-entries button:focus-visible { outline-offset: -3px; }
 .site-entries button span { display: block; font-size: var(--note-size); }
 
