@@ -19,7 +19,9 @@ function sourceLink(label, url) {
   return link;
 }
 
-export async function openDocumentProject(config, base, page, { title, projectUrl, showGlobe, globe, documentViewer }) {
+export async function openDocumentProject(config, base, page, {
+  title, projectUrl, latestProjectUrl, showGlobe, globe, documentViewer,
+}) {
   const [{ entry: org, url: orgUrl }, { entry: papers, url: paperUrl }] = await Promise.all([
     dependency(config.shards.organizations, base, 'db-shard'),
     dependency(config.shards.publications, base, 'db-shard'),
@@ -186,7 +188,7 @@ export async function openDocumentProject(config, base, page, { title, projectUr
       dependency(config.model, base, 'object-3d'),
       dependency(config.viewers.world, base, 'viewer-3d'),
     ]);
-    showViewerHeader({ projectTitle: title, projectUrl, viewer });
+    showViewerHeader({ projectTitle: title, projectUrl, latestProjectUrl, viewer });
     const earth = { ...await loadEarth(model), initialCamera: config.initialCamera };
     showGlobe({ ...earth, sites, sitesById, lookupInstitution: async () => undefined }, title, onSelect);
     if (sitesById.has(requestedOrg)) {
@@ -194,7 +196,7 @@ export async function openDocumentProject(config, base, page, { title, projectUr
     }
   } else {
     const view = await viewerModule;
-    showViewerHeader({ projectTitle: title, projectUrl, viewer: view.viewer,
+    showViewerHeader({ projectTitle: title, projectUrl, latestProjectUrl, viewer: view.viewer,
       fallback: scope === 'research' ? 'Publications' : 'PDF viewer' });
     const organization = sitesById.get(requestedOrg);
     stage.dataset.documentViewer = scope;

@@ -18,6 +18,7 @@ const demoLink = new URL(page.pathname, page);
 demoLink.searchParams.set('repo', modelDemo.href);
 document.querySelector('#body-demo-link').href = demoLink.href;
 const otManifest = 'https://raw.githubusercontent.com/swormald/aspectaris-project-ot-research/main/manifest.json';
+const otProjectId = 'dd435653-e631-50ed-a31b-0c9b63d63520';
 document.querySelector('#ot-research-link').href = '?repo=' + encodeURIComponent(otManifest);
 document.querySelector('#project-demo-link').href =
   '?repo=https://github.com/swormald/aspectaris-project-demo';
@@ -77,7 +78,7 @@ async function openProject(url, entry) {
   if (expectedId && project.id !== expectedId) throw new Error('Unexpected project UUID.');
   const title = project.name || 'Aspectaris project';
   const configUrl = webUrl(project.entrypoints.project, url);
-  const config = await readJson(configUrl);
+  const config = await readJson(configUrl, url.href === otManifest ? { cache: 'no-cache' } : undefined);
   if (config.schemaVersion !== undefined && config.schemaVersion !== 2) {
     throw new Error('Unsupported project configuration version.');
   }
@@ -86,7 +87,15 @@ async function openProject(url, entry) {
       import('./document-project.js'),
       import('./document-viewers.js'),
     ]);
-    return openDocumentProject(config, configUrl, page, { title, projectUrl: url, showGlobe, globe: viewer, documentViewer });
+    let latestProjectUrl;
+    if (project.id === otProjectId && url.href !== otManifest) {
+      latestProjectUrl = new URL(page);
+      latestProjectUrl.searchParams.delete('project');
+      latestProjectUrl.searchParams.set('repo', otManifest);
+    }
+    return openDocumentProject(config, configUrl, page, {
+      title, projectUrl: url, latestProjectUrl, showGlobe, globe: viewer, documentViewer,
+    });
   }
   if (config.schemaVersion === 2 && config.kind === 'collection') {
     openCollection(config, title, configUrl, page);

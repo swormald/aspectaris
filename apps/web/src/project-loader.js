@@ -12,8 +12,8 @@ export function webUrl(path, base) {
   return url;
 }
 
-export async function readJson(url) {
-  const response = await fetch(url);
+export async function readJson(url, options) {
+  const response = await fetch(url, options);
   if (!response.ok) throw new Error(`Could not load ${url.pathname} (HTTP ${response.status})`);
   return response.json();
 }
